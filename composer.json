@@ -1,0 +1,48 @@
+{
+  "name": "onstuimig/craft-formie-validators",
+  "description": "Easy to use field validators for Formie",
+  "version": "1.0.0",
+  "type": "craft-plugin",
+  "keywords": ["formie", "validation", "validator"],
+  "license": "proprietary",
+  "support": {
+    "issues": "https://github.com/onstuimig/craft-formie-validators/issues?state=open",
+    "source": "https://github.com/onstuimig/craft-formie-validators",
+    "docs": "https://github.com/onstuimig/craft-formie-validators",
+    "rss": "https://github.com/onstuimig/craft-formie-validators/releases.atom"
+  },
+  "authors": [
+    {
+      "name": "Onstuimig",
+      "homepage": "https://onstuimig.nl"
+    }
+  ],
+  "require": {
+	"php": ">=8.2",
+    "craftcms/cms": "^5.0.0",
+	"verbb/formie": "^3.0.0"
+  },
+  "require-dev": {
+    "craftcms/ecs": "dev-main"
+  },
+  "autoload": {
+    "psr-4": {
+      "onstuimig\\FormieValidators\\": "src/"
+    }
+  },
+  "extra": {
+    "name": "Formie Validators",
+    "handle": "formie-validators",
+	  "documentationUrl": "https://github.com/onstuimig/craft-formie-validators"
+  },
+  "scripts": {
+    "check-cs": "ecs check --ansi",
+    "fix-cs": "ecs check --ansi --fix"
+  },
+  "config": {
+    "allow-plugins": {
+      "craftcms/plugin-installer": true,
+      "yiisoft/yii2-composer": true
+    }
+  }
+}

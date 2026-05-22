@@ -1,0 +1,18 @@
+{
+	"name": "formie-validators",
+	"version": "1.0.0",
+	"private": true,
+	"scripts": {
+		"dev": "npm run frontend & npm run cp",
+		"build": "npm run frontend-build && npm run cp-build",
+		"frontend": "cd ./src/web/assets/frontend && npx vite build --watch",
+		"frontend-build": "cd ./src/web/assets/frontend && npx vite build",
+		"cp": "cd ./src/web/assets/cp && npx vite build --watch",
+		"cp-build": "cd ./src/web/assets/cp && npx vite build"
+	},
+	"devDependencies": {
+		"@types/node": "^25.5.2",
+		"typescript": "^6.0.2",
+		"vite": "^8.0.7"
+	}
+}

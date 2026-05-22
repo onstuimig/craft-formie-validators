@@ -1,0 +1,249 @@
+<?php
+namespace onstuimig\FormieValidators\services;
+
+use Craft;
+use craft\base\Component;
+use craft\web\View;
+use onstuimig\FormieValidators\base\Validator;
+use onstuimig\FormieValidators\events\RegisterValidatorsEvent;
+use onstuimig\FormieValidators\Plugin;
+use onstuimig\FormieValidators\validators as builtIn;
+use verbb\formie\events\ModifyFieldHtmlTagEvent;
+use verbb\formie\fields;
+use verbb\formie\helpers\Html;
+use verbb\formie\helpers\SchemaHelper;
+use yii\base\ActionEvent;
+
+class Validators extends Component
+{
+	public const EVENT_REGISTER_VALIDATORS = 'registerValidators';
+
+	/** @var array<string, Validator> */
+	private array $_registeredValidators = [];
+
+	/**
+	 * Get registered validators
+	 *
+	 * @return array<string, Validator>
+	 */
+	public function getRegisterdValidators(): array 
+	{
+		if(count($this->_registeredValidators)) {
+			return $this->_registeredValidators;
+		}
+
+		$builtInValidators = [
+			builtIn\MaxChars::class,
+			builtIn\Iban::class,
+		];
+
+		$event = new RegisterValidatorsEvent([
+			'validators' => $builtInValidators,
+		]);
+
+		$this->trigger(self::EVENT_REGISTER_VALIDATORS, $event);
+
+		foreach($event->validators as $validatorClass) {
+			$this->_registeredValidators[$validatorClass] = new $validatorClass;
+		}
+
+		return $this->_registeredValidators;
+	}
+
+	public function getAllowedTypes(): array {
+		$validators = $this->getRegisterdValidators();
+
+		$allowedTypes = [];
+
+		foreach($validators as $validator) {
+			$allowedTypes = array_merge($allowedTypes, $validator->getFieldTypes());
+		}
+
+		return array_unique($allowedTypes);
+	}
+
+	public function getValidatorByHandle(string $handle): ?Validator {
+		return array_find(
+			$this->getRegisterdValidators(), 
+			fn(Validator $validator) => $validator->getHandle() === $handle
+		);
+	}
+
+	public function handleFieldModifyHtmlTag(ModifyFieldHtmlTagEvent $event) 
+	{
+		$field = $event->field;
+
+		if(empty($field->formieValidators)) {
+			return;
+		}
+
+		if(!in_array(get_class($field), $this->getAllowedTypes())) {
+			return;
+		}
+		
+		$jsFileUrl = Craft::$app->getAssetManager()->getPublishedUrl('@onstuimig/FormieValidators/web/assets/frontend/dist/', true, 'validators.js');
+		Craft::$app->getView()->registerJsFile($jsFileUrl);
+
+
+		if ($event->key === 'fieldInput') {
+			if($event->tag) {
+				$existingValidationString = $event->tag->attributes['data-validation'] ?? $event->tag->attributes['data']['validation'] ?? null;
+				$existingValidators = $existingValidationString ? explode('|', $existingValidationString) : [];
+				$existingValidators = array_filter(array_map('trim', $existingValidators));
+
+				$validators = [];
+				foreach($existingValidators as $validator) {
+					$validatorDefinition = explode(':', $validator);
+					$validators[trim($validatorDefinition[0])] = (!empty($validatorDefinition[1])) ? trim($validatorDefinition[1]) : true;
+				}
+
+				foreach($field->formieValidators as $validatorSelection) {
+					$validatorHandle = $validatorSelection['value'];
+					$validators[$validatorHandle] = $field->formieValidatorSettings[$validatorHandle] ?? true;
+
+					$validator = $this->getValidatorByHandle($validatorHandle);
+
+					Craft::$app->getView()->registerJs('alert("'.$validator->getLabel().'");', View::POS_END, 'formie-validators-'.$validator->getHandle());
+				}
+
+				$validatorStrings = [];
+				foreach($validators as $validator => $value) {
+					$validatorStrings[] = $validator . ($value === true ? '' : ':' . $value);
+				}
+
+				$event->tag->attributes = Html::mergeAttributes($event->tag->attributes, [
+					'data-validation' => implode('|', $validatorStrings)
+				]);
+			}
+		}
+	}
+	
+	public function handleFormsAfterAction(ActionEvent $event) 
+	{
+		if($event->action->id !== 'edit') {
+			return;
+		}
+		if(empty($event->result->variables['jsBuilderConfig']['fields'])) {
+			return;
+		}
+
+		$jsFileUrl = Craft::$app->getAssetManager()->getPublishedUrl('@onstuimig/FormieValidators/web/assets/cp/dist/', true, 'validators-field.js');
+		Craft::$app->getView()->registerJsFile($jsFileUrl);
+
+		$variables = $event->result->variables;
+
+		$variables['jsBuilderConfig']['fields'] = $this->modifyFormieFieldTypes($variables['jsBuilderConfig']['fields']);
+		
+		$event->result->variables = $variables;
+	}
+
+
+	private function modifyFormieFieldTypes(array $fieldsConfig): array
+	{
+		foreach($fieldsConfig as &$fieldConfigGroup) {
+			if(empty($fieldConfigGroup['fields'])) continue;
+			
+			foreach($fieldConfigGroup['fields'] as &$fieldConfig) {
+				if(empty($fieldConfig['type']) || empty($fieldConfig['schema']['fields'][0]['children'])) continue;
+
+				$type = $fieldConfig['type'];
+
+				if(!in_array($type, $this->getAllowedTypes())) continue;
+
+				$fieldSchema = $this->defineValidatorsSchema($type);
+				$tabLabel = Craft::t('formie-validators', 'Validators');
+
+				// Add `name` and `id` attributes automatically for every FormKit input
+				SchemaHelper::setFieldAttributes($fieldSchema);
+				
+				$fields = [
+					'$cmp' => 'TabPanel',
+					'attrs' => [
+						'data-tab-panel' => $tabLabel,
+					],
+					'children' => $fieldSchema,
+				];
+
+				$tab = [
+					'label' => $tabLabel,
+					'fields' => SchemaHelper::extractFieldsFromSchema($fieldSchema),
+				];
+
+				$tabIndex = 2;
+
+				if(count($fieldConfig['schema']['tabs']) < $tabIndex) {
+					$tabIndex = 1;
+				}
+
+				array_splice($fieldConfig['schema']['tabs'], $tabIndex, 0, [$tab]);
+				array_splice($fieldConfig['schema']['fields'][0]['children'], $tabIndex, 0, [$fields]);
+			}
+		}
+		
+		return $fieldsConfig;
+	}
+
+	private function defineValidatorsSchema(string $type): array
+	{
+		$formieValidatorsOptions = [];
+		$formieValidatorSettingsFields = [];
+
+		$registeredValidators = $this->getRegisterdValidators();
+		foreach($registeredValidators as $validator) {
+			if(!in_array($type, $validator->getFieldTypes())) continue;
+
+			$validatorHandle = $validator->getHandle();
+			$validatorLabel = $validator->getLabel();
+
+			$formieValidatorsOptions[] = [
+				'label' => $validatorLabel,
+				'value' => $validatorHandle,
+			];
+
+			$validatorDataField = $validator->getDataField();
+			if(!empty($validatorDataField)) {
+				$validatorDataField = array_merge(
+					['label' => $validatorLabel],
+					$validatorDataField,
+					[
+						'name' => $validatorHandle,
+						'if' => '$get(hasValidator).value.' . $validatorHandle . ' == true',
+					]
+				);
+
+				if($validatorDataField['required']) {
+					$validation = $validatorDataField['validation'] ?? [];
+					if(!is_array($validation)) {
+						$validation = explode('|', $validation);
+					}
+					if(!in_array('required', $validation)) {
+						$validation[] = 'required';
+					}
+					$validatorDataField['validation'] = implode('|', $validation);
+				}
+
+				$formieValidatorSettingsFields[] = $validatorDataField;
+			}
+		}
+
+		return [
+			SchemaHelper::multiSelectField([
+				'label' => Craft::t('formie-validators', 'Validators'),
+				'help' => Craft::t('formie-validators', 'Add validators to the field'),
+				'name' => 'formieValidators',
+				'options' => $formieValidatorsOptions,
+			]),
+			[
+				'$formkit' => 'hidden',
+				'value'    => '',
+				'id'       => 'hasValidator',
+				'ignore'   => true,
+			],
+			[
+				'$formkit' => 'group',
+				'name' => 'formieValidatorSettings',
+				'children' => $formieValidatorSettingsFields,
+			],
+		];
+	}
+}
