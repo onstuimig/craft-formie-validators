@@ -5,9 +5,12 @@ use Craft;
 use craft\base\Component;
 use craft\web\View;
 use onstuimig\FormieValidators\base\Validator;
+use onstuimig\FormieValidators\base\YiiValidator;
 use onstuimig\FormieValidators\events\RegisterValidatorsEvent;
 use onstuimig\FormieValidators\Plugin;
 use onstuimig\FormieValidators\validators as builtIn;
+use verbb\formie\base\Field;
+use verbb\formie\base\NestedField;
 use verbb\formie\events\ModifyFieldHtmlTagEvent;
 use verbb\formie\fields;
 use verbb\formie\helpers\Html;
@@ -69,6 +72,38 @@ class Validators extends Component
 		);
 	}
 
+	public function addFieldRules(Field $field, array &$rules) {
+		
+		if(!empty($field->formieValidators)) {
+			$fieldHandle = implode('.', $field->getFullHandle());
+
+			$addDefaultValidatorRule = false;
+			foreach($field->formieValidators as $validatorSelection) {
+				$validator = Plugin::getInstance()->validators->getValidatorByHandle($validatorSelection['value']);
+				if(!$validator) continue;
+
+				$validatorData = $field->formieValidatorSettings[$validator->getHandle()] ?? null;
+
+				$validatorRules = $validator->rules($validatorData);
+				if(!empty($validatorRules)) {
+					$rules[] = array_merge([['field:'.$fieldHandle]], $validatorRules);
+				} else {
+					$addDefaultValidatorRule = true;
+				}
+			}
+
+			if($addDefaultValidatorRule) {
+				$rules[] = array_merge([['field:'.$fieldHandle]], [YiiValidator::class]);
+			}
+		}
+
+		if($field instanceof NestedField) {
+			foreach ($field->getFields() as $nestedField) {
+				$this->addFieldRules($nestedField, $rules);
+			}
+		}
+	}
+
 	public function handleFieldModifyHtmlTag(ModifyFieldHtmlTagEvent $event) 
 	{
 		$field = $event->field;
@@ -82,10 +117,9 @@ class Validators extends Component
 		}
 		
 		$jsFileUrl = Craft::$app->getAssetManager()->getPublishedUrl('@onstuimig/FormieValidators/web/assets/frontend/dist/', true, 'validators.js');
-		Craft::$app->getView()->registerJsFile($jsFileUrl);
+		Craft::$app->getView()->registerJsFile($jsFileUrl, ['position' => View::POS_BEGIN]);
 
-
-		if ($event->key === 'fieldInput') {
+		if ($event->key === 'field') {
 			if($event->tag) {
 				$existingValidationString = $event->tag->attributes['data-validation'] ?? $event->tag->attributes['data']['validation'] ?? null;
 				$existingValidators = $existingValidationString ? explode('|', $existingValidationString) : [];
@@ -103,7 +137,8 @@ class Validators extends Component
 
 					$validator = $this->getValidatorByHandle($validatorHandle);
 
-					Craft::$app->getView()->registerJs('alert("'.$validator->getLabel().'");', View::POS_END, 'formie-validators-'.$validator->getHandle());
+					$validatorJson = json_encode($validator);
+					Craft::$app->getView()->registerJs("window.FormieValidators.push({$validatorJson});", View::POS_END, 'formie-validators-'.$validator->getHandle());
 				}
 
 				$validatorStrings = [];
@@ -200,7 +235,7 @@ class Validators extends Component
 				'value' => $validatorHandle,
 			];
 
-			$validatorDataField = $validator->getDataField();
+			$validatorDataField = $validator->getRuleValueField();
 			if(!empty($validatorDataField)) {
 				$validatorDataField = array_merge(
 					['label' => $validatorLabel],

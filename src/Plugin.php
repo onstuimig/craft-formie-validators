@@ -5,13 +5,18 @@ namespace onstuimig\FormieValidators;
 use Craft;
 use craft\events\DefineBehaviorsEvent;
 use craft\events\DefineValueEvent;
+use craft\i18n\PhpMessageSource;
+use onstuimig\FormieValidators\base\YiiValidator;
 use onstuimig\FormieValidators\behaviours\FieldSettings;
 use onstuimig\FormieValidators\services\Validators;
 use verbb\formie\base\Field;
+use verbb\formie\base\NestedField;
 use verbb\formie\controllers\FormsController;
 use verbb\formie\controllers\StencilsController;
 use verbb\formie\elements\Submission;
+use verbb\formie\events\ModifyFrontEndJsTranslationsEvent;
 use verbb\formie\events\SubmissionRulesEvent;
+use verbb\formie\services\Rendering;
 use yii\base\Event;
 
 /**
@@ -87,20 +92,30 @@ class Plugin extends \craft\base\Plugin
 			Submission::class,
 			Submission::EVENT_DEFINE_RULES,
 			function(SubmissionRulesEvent $event) {
+				$rules = $event->rules ?? [];
+
 				/** @var Field $field */
 				foreach ($event->submission->getFields() as $field) {
-					if(!empty($field->formieValidators)) {
-						foreach($field->formieValidators as $validatorSelection) {
-							$validator = $this->validators->getValidatorByHandle($validatorSelection['value']);
-							if(!$validator) continue;
+					$this->validators->addFieldRules($field, $rules);
+				}
 
-							$validatorData = $field->formieValidatorSettings[$validator->getHandle()] ?? null;
+				$event->rules = $rules;
+			}
+		);
 
-							$rules = $validator->rules($validatorData);
-							if(!empty($rules)) {
-								$event->rules[] = array_merge([['field:'.$field->handle]], $rules);
-							}
-						}
+		Event::on(
+			Rendering::class,
+			Rendering::EVENT_MODIFY_FRONT_END_JS_TRANSLATIONS,
+			function(ModifyFrontEndJsTranslationsEvent $event) {
+				if(!in_array('{attribute} is invalid.', $event->strings)) {
+					$event->strings[] = '{attribute} is invalid.';
+				}
+
+				$validators = $this->validators->getRegisterdValidators();
+				foreach($validators as $validator) {
+					$message = $validator->getErrorMessage() ?? '';
+					if(!empty($message)) {
+						$event->strings[] = $message;
 					}
 				}
 			}

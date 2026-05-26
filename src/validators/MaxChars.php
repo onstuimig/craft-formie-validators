@@ -12,7 +12,7 @@ class MaxChars extends Validator
 		return Craft::t('formie-validators', 'Max characters');
 	}
 	
-	public function getDataField(): array
+	public function getRuleValueField(): array
 	{
 		return SchemaHelper::numberField([
 			'label' => Craft::t('formie-validators', 'Max characters'),
@@ -23,8 +23,25 @@ class MaxChars extends Validator
 		]);
 	}
 
-	public function defineRules(mixed $data = null): array {
-		return ['string', 'max' => $data];
+	public function validate(string $value, ?string $ruleValue): bool
+	{
+		if(!isset($ruleValue) || !is_numeric($ruleValue)) {
+			return true;
+		}
+
+		return strlen($value) <= intval($ruleValue);
 	}
 
+	public function validateJs(): string
+	{
+		return <<<JS
+			if(!ruleValue || isNaN(ruleValue)) return true;
+			return value.length <= parseFloat(ruleValue);
+		JS;
+	}
+
+	public function getErrorMessage(): string
+	{
+		return Craft::t('formie-validators', '{label} can only be {ruleValue} characters.');
+	}
 }
