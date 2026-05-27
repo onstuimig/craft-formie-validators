@@ -2,7 +2,8 @@ import type { FormieValidator } from "../validators"
 
 declare global {
 	interface Window {
-		FormieValidators: FormieValidator[]
+		FormieValidators: FormieValidator[];
+		FormieValidatorsJs: { [key: string]: any };
 	}
 }
 

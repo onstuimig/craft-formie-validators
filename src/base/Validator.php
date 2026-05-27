@@ -41,6 +41,13 @@ abstract class Validator implements \JsonSerializable
 		return null;
 	}
 
+	/**
+	 * Returns whether the value is valid when submitted to the backend
+	 *
+	 * @param string $value
+	 * @param string|null $ruleValue
+	 * @return boolean
+	 */
 	public function validate(string $value, ?string $ruleValue): bool
 	{
 		return true;

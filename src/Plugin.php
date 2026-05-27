@@ -5,12 +5,9 @@ namespace onstuimig\FormieValidators;
 use Craft;
 use craft\events\DefineBehaviorsEvent;
 use craft\events\DefineValueEvent;
-use craft\i18n\PhpMessageSource;
-use onstuimig\FormieValidators\base\YiiValidator;
 use onstuimig\FormieValidators\behaviours\FieldSettings;
 use onstuimig\FormieValidators\services\Validators;
 use verbb\formie\base\Field;
-use verbb\formie\base\NestedField;
 use verbb\formie\controllers\FormsController;
 use verbb\formie\controllers\StencilsController;
 use verbb\formie\elements\Submission;
@@ -111,13 +108,20 @@ class Plugin extends \craft\base\Plugin
 					$event->strings[] = '{attribute} is invalid.';
 				}
 
+				// Make sure we're only adding English messages
+				$currentLanguage = Craft::$app->language;
+				Craft::$app->language = 'en';
+
 				$validators = $this->validators->getRegisterdValidators();
 				foreach($validators as $validator) {
 					$message = $validator->getErrorMessage() ?? '';
+
 					if(!empty($message)) {
 						$event->strings[] = $message;
 					}
 				}
+
+				Craft::$app->language = $currentLanguage;
 			}
 		);
 		

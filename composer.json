@@ -20,7 +20,8 @@
   "require": {
 	"php": ">=8.2",
     "craftcms/cms": "^5.0.0",
-	"verbb/formie": "^3.0.0"
+	"verbb/formie": "^3.0.0",
+    "globalcitizen/php-iban": "^4.2"
   },
   "require-dev": {
     "craftcms/ecs": "dev-main"

@@ -1,3 +1,12 @@
+import { electronicFormatIBAN, isValidIBAN } from "ibantools";
+
+window.FormieValidatorsJs = [];
+
+window.FormieValidatorsJs['iban'] = {
+	electronicFormatIBAN,
+	isValidIBAN
+};
+
 export interface FormieValidator {
 	handle: string;
 	label: string;

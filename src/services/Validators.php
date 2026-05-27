@@ -12,7 +12,6 @@ use onstuimig\FormieValidators\validators as builtIn;
 use verbb\formie\base\Field;
 use verbb\formie\base\NestedField;
 use verbb\formie\events\ModifyFieldHtmlTagEvent;
-use verbb\formie\fields;
 use verbb\formie\helpers\Html;
 use verbb\formie\helpers\SchemaHelper;
 use yii\base\ActionEvent;
