@@ -34,6 +34,8 @@ class YiiValidator extends Validator
 
 		$value = $submission->getFieldValue($fieldKey);
 
+		$errorMessageOverride = $field->formieValidatorsErrorMessageOverride ?? '';
+
 		$errors = [];
 		foreach($field->formieValidators as $validatorSelection) {
 			$validatorHandle = $validatorSelection['value'];
@@ -47,7 +49,8 @@ class YiiValidator extends Validator
 				continue;
 			}
 
-			$ruleValue = $validators[$validatorHandle] = $field->formieValidatorSettings[$validatorHandle] ?? '';
+			$ruleValue = $field->formieValidatorSettings[$validatorHandle] ?? '';
+			$customErrorMessage = $field->formieValidatorErrorMessages[$validatorHandle] ?? '';
 
 			$valid = $validator->validate($value, $ruleValue);
 			if($valid) {
@@ -55,6 +58,12 @@ class YiiValidator extends Validator
 			}
 
 			$errorMessage = $validator->getErrorMessage();
+			if(!empty($errorMessageOverride)) {
+				$errorMessage = $errorMessageOverride;
+			}elseif(!empty($customErrorMessage)) {
+				$errorMessage = $customErrorMessage;
+			}
+
 			if(empty($errorMessage)) {
 				$errorMessage = '{attribute} is invalid.';
 			}

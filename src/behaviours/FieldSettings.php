@@ -11,4 +11,6 @@ class FieldSettings extends Behavior
 {
 	public array $formieValidators = [];
 	public array $formieValidatorSettings = ['_init' => null];
+	public string $formieValidatorsErrorMessageOverride = '';
+	public array $formieValidatorErrorMessages = ['_init' => null];
 }

@@ -27,6 +27,6 @@ class Iban extends Validator {
 
 	public function getErrorMessage(): string
 	{
-		return Craft::t('formie-validators', '{attribute} is not a valid IBAN.');
+		return Craft::t('formie-validators', '{label} is not a valid IBAN.');
 	}
 }

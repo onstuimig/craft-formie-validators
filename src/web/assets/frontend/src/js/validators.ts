@@ -42,7 +42,7 @@ interface ValidatorCallbackOptions {
 
 	document.addEventListener('onFormieInit', (e) => {
 		const event = e as CustomEvent;
-
+console.log('onFormieInit', event.detail);
 		const $form: HTMLFormElement = event.detail.$form;
 
 		for (const validator of window.FormieValidators) {
@@ -83,15 +83,27 @@ interface ValidatorCallbackOptions {
 	}
 
 	function validatorMessage(validator: FormieValidator, validatorCallBackOptions: ValidatorCallbackOptions): string|null {
-		const { label, input, t, getRule } = validatorCallBackOptions;
+		const { label, field, input, t, getRule } = validatorCallBackOptions;
+
+		const errorMessageOverride = field.dataset['validatorsErrorMessageOverride'] ?? '';
+
+		let errorMessage = validator.message ?? '';
+		if(errorMessageOverride) {
+			errorMessage = errorMessageOverride;
+		} else {
+			const customErrorMessage = field.getAttribute('data-validators-custom-error-message-' + validator.handle) ?? '';
+			if(customErrorMessage) {
+				errorMessage = customErrorMessage;
+			}
+		}
 		
-		if(!validator.message) {
+		if(!errorMessage) {
 			return null;
 		}
 
 		const ruleValue = getRule(validator.handle);
 
-		return t(validator.message, {
+		return t(errorMessage, {
 			attribute: label,
 			label,
 			value: input.value?.trim(),

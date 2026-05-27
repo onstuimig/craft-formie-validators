@@ -79,7 +79,9 @@ class Plugin extends \craft\base\Plugin
 					$event->value,
 					[
 						'formieValidators',
-						'formieValidatorSettings'
+						'formieValidatorSettings',
+						'formieValidatorsErrorMessageOverride',
+						'formieValidatorErrorMessages',
 					]
 				);
 			}

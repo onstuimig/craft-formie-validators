@@ -120,6 +120,8 @@ class Validators extends Component
 
 		if ($event->key === 'field') {
 			if($event->tag) {
+				$errorMessageOverride = $field->formieValidatorsErrorMessageOverride ?? '';
+
 				$existingValidationString = $event->tag->attributes['data-validation'] ?? $event->tag->attributes['data']['validation'] ?? null;
 				$existingValidators = $existingValidationString ? explode('|', $existingValidationString) : [];
 				$existingValidators = array_filter(array_map('trim', $existingValidators));
@@ -130,6 +132,7 @@ class Validators extends Component
 					$validators[trim($validatorDefinition[0])] = (!empty($validatorDefinition[1])) ? trim($validatorDefinition[1]) : true;
 				}
 
+				$customErrorMessages = [];
 				foreach($field->formieValidators as $validatorSelection) {
 					$validatorHandle = $validatorSelection['value'];
 					$validators[$validatorHandle] = $field->formieValidatorSettings[$validatorHandle] ?? true;
@@ -138,6 +141,8 @@ class Validators extends Component
 
 					$validatorJson = json_encode($validator);
 					Craft::$app->getView()->registerJs("window.FormieValidators.push({$validatorJson});", View::POS_END, 'formie-validators-'.$validator->getHandle());
+
+					$customErrorMessages[$validatorHandle] = $field->formieValidatorErrorMessages[$validatorHandle] ?? '';
 				}
 
 				$validatorStrings = [];
@@ -145,9 +150,21 @@ class Validators extends Component
 					$validatorStrings[] = $validator . ($value === true ? '' : ':' . $value);
 				}
 
-				$event->tag->attributes = Html::mergeAttributes($event->tag->attributes, [
-					'data-validation' => implode('|', $validatorStrings)
-				]);
+				$fieldAttributes = [
+					'data-validation' => implode('|', $validatorStrings),
+				];
+
+				if ($errorMessageOverride) {
+					$fieldAttributes['data-validators-error-message-override'] = $errorMessageOverride;
+				} else {
+					foreach ($customErrorMessages as $validatorHandle => $errorMessage) {
+						if (empty($errorMessage)) continue;
+						
+						$fieldAttributes['data-validators-custom-error-message-' . $validatorHandle] = $errorMessage;
+					}
+				}
+
+				$event->tag->attributes = Html::mergeAttributes($event->tag->attributes, $fieldAttributes);
 			}
 		}
 	}
@@ -221,6 +238,7 @@ class Validators extends Component
 	{
 		$formieValidatorsOptions = [];
 		$formieValidatorSettingsFields = [];
+		$formieValidatorErrorMessageFields = [];
 
 		$registeredValidators = $this->getRegisterdValidators();
 		foreach($registeredValidators as $validator) {
@@ -233,6 +251,13 @@ class Validators extends Component
 				'label' => $validatorLabel,
 				'value' => $validatorHandle,
 			];
+
+			$formieValidatorErrorMessageFields[] = SchemaHelper::textField([
+				'label' => Craft::t('formie-validators', '{validator}: Error message', ['validator' => $validatorLabel]),
+				'name' => $validatorHandle,
+				'if' => '$get(formieValidatorsErrorMessageOverride).value == "" && $get(hasValidator).value.' . $validatorHandle . ' == true',
+				'placeholder' => $validator->getErrorMessage() ?? '',
+			]);
 
 			$validatorDataField = $validator->getRuleValueField();
 			if(!empty($validatorDataField)) {
@@ -263,7 +288,7 @@ class Validators extends Component
 		return [
 			SchemaHelper::multiSelectField([
 				'label' => Craft::t('formie-validators', 'Validators'),
-				'help' => Craft::t('formie-validators', 'Add validators to the field'),
+				'help' => Craft::t('formie-validators', 'Add validators to the field.'),
 				'name' => 'formieValidators',
 				'options' => $formieValidatorsOptions,
 			]),
@@ -277,6 +302,16 @@ class Validators extends Component
 				'$formkit' => 'group',
 				'name' => 'formieValidatorSettings',
 				'children' => $formieValidatorSettingsFields,
+			],
+			SchemaHelper::textField([
+				'label' => Craft::t('formie-validators', 'Override Error message'),
+				'help' => Craft::t('formie-validators', 'Custom error message to display when any of the validators fail.'),
+				'name' => 'formieValidatorsErrorMessageOverride'
+			]),
+			[
+				'$formkit' => 'group',
+				'name' => 'formieValidatorErrorMessages',
+				'children' => $formieValidatorErrorMessageFields,
 			],
 		];
 	}

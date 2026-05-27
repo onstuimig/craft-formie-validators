@@ -1193,8 +1193,10 @@ window.FormieValidatorsJs = [], window.FormieValidatorsJs.iban = {
 	isValidIBAN: e
 }, (() => {
 	window.FormieValidators = [], document.addEventListener("onFormieInit", (n) => {
-		let r = n.detail.$form;
-		for (let n of window.FormieValidators) n.ruleString && (n.rule = Function("{value, ruleValue, input, field}", n.ruleString)), r.formTheme.addValidator(n.handle, (t) => e(n, t), (e) => t(n, e));
+		let r = n;
+		console.log("onFormieInit", r.detail);
+		let i = r.detail.$form;
+		for (let n of window.FormieValidators) n.ruleString && (n.rule = Function("{value, ruleValue, input, field}", n.ruleString)), i.formTheme.addValidator(n.handle, (t) => e(n, t), (e) => t(n, e));
 	});
 	function e(e, t) {
 		let { input: n, field: r, getRule: i } = t, a = i(e.handle);
@@ -1207,14 +1209,19 @@ window.FormieValidatorsJs = [], window.FormieValidatorsJs.iban = {
 		return a !== !0 && (o.ruleValue = a), e.rule(o);
 	}
 	function t(e, t) {
-		let { label: n, input: r, t: i, getRule: a } = t;
-		if (!e.message) return null;
-		let o = a(e.handle);
-		return i(e.message, {
+		let { label: n, field: r, input: i, t: a, getRule: o } = t, s = r.dataset.validatorsErrorMessageOverride ?? "", c = e.message ?? "";
+		if (s) c = s;
+		else {
+			let t = r.getAttribute("data-validators-custom-error-message-" + e.handle) ?? "";
+			t && (c = t);
+		}
+		if (!c) return null;
+		let l = o(e.handle);
+		return a(c, {
 			attribute: n,
 			label: n,
-			value: r.value?.trim(),
-			ruleValue: typeof o == "string" ? o : ""
+			value: i.value?.trim(),
+			ruleValue: typeof l == "string" ? l : ""
 		});
 	}
 })();
