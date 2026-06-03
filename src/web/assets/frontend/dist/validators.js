@@ -1188,15 +1188,43 @@ var l = (e) => {
 	ZM: {},
 	ZW: {}
 };
-window.FormieValidatorsJs = [], window.FormieValidatorsJs.iban = {
+//#endregion
+//#region src/js/helpers/Helpers.ts
+function x(e) {
+	if (typeof e == "number") return e;
+	if (!(window.FormieValidatorsSettings?.autoParseNumbers ?? !0)) return parseFloat(e);
+	e = e.trim();
+	let t = e.includes(","), n = e.includes(".");
+	if (t && n) e = e.lastIndexOf(",") > e.lastIndexOf(".") ? e.replace(/\./g, "").replace(",", ".") : e.replace(/,/g, "");
+	else if (t) {
+		let t = e.split(",");
+		e = t.length > 2 && t[0].length <= 3 && t.slice(1).every((e) => e.length === 3) ? e.replace(/,/g, "") : e.replace(",", ".");
+	} else if (n) {
+		let t = e.split(".");
+		t.length > 2 && t[0].length <= 3 && t.slice(1).every((e) => e.length === 3) && (e = e.replace(/\./g, ""));
+	}
+	return parseFloat(e);
+}
+function S(e) {
+	if (!isFinite(e)) return 0;
+	let t = e.toString();
+	if (t.includes("e-")) {
+		let [, e] = t.split("e-");
+		return parseInt(e, 10);
+	}
+	let n = t.split(".");
+	return n[1] ? n[1].length : 0;
+}
+window.FormieValidatorsJs = [], window.FormieValidatorsJs._helpers = {
+	parseNumber: x,
+	countDecimals: S
+}, window.FormieValidatorsJs.iban = {
 	electronicFormatIBAN: a,
 	isValidIBAN: e
 }, (() => {
 	window.FormieValidators = [], document.addEventListener("onFormieInit", (n) => {
-		let r = n;
-		console.log("onFormieInit", r.detail);
-		let i = r.detail.$form;
-		for (let n of window.FormieValidators) n.ruleString && (n.rule = Function("{value, ruleValue, input, field}", n.ruleString)), i.formTheme.addValidator(n.handle, (t) => e(n, t), (e) => t(n, e));
+		let r = n.detail.$form;
+		for (let n of window.FormieValidators) n.ruleString && (n.rule = Function("{value, ruleValue, input, field}", n.ruleString)), r.formTheme.addValidator(n.handle, (t) => e(n, t), (e) => t(n, e));
 	});
 	function e(e, t) {
 		let { input: n, field: r, getRule: i } = t, a = i(e.handle);

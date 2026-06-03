@@ -1,6 +1,12 @@
 import { electronicFormatIBAN, isValidIBAN } from "ibantools";
+import { countDecimals, parseNumber } from "./helpers/Helpers";
 
 window.FormieValidatorsJs = [];
+
+window.FormieValidatorsJs['_helpers'] = {
+	parseNumber,
+	countDecimals
+}
 
 window.FormieValidatorsJs['iban'] = {
 	electronicFormatIBAN,
@@ -42,7 +48,6 @@ interface ValidatorCallbackOptions {
 
 	document.addEventListener('onFormieInit', (e) => {
 		const event = e as CustomEvent;
-console.log('onFormieInit', event.detail);
 		const $form: HTMLFormElement = event.detail.$form;
 
 		for (const validator of window.FormieValidators) {

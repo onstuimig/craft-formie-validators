@@ -1,0 +1,23 @@
+{% import '_includes/forms.twig' as forms %}
+
+{% macro configWarning(setting) -%}
+    {% set setting = '<code>'~setting~'</code>' %}
+    {{ "This is being overridden by the {setting} config setting in your {file} config file."|t('cookiebot', {
+        setting: setting,
+        file: 'cookiebot.php'
+    })|raw }}
+{%- endmacro %}
+
+{% from _self import configWarning %}
+
+{{ forms.lightswitchField({
+	label: 'Auto-Parse Numbers'|t('formie-validators'),
+	instructions: 'Whether to parse number strings in the validators, interpreting the thousand and decimal separators.'|t('formie-validators'),
+	name: 'autoParseNumbers',
+	id: 'autoParseNumbers',
+	on: settings.autoParseNumbers,
+	toggle: true,
+	disabled: 'autoParseNumbers' in overrides,
+	warning: 'autoParseNumbers' in overrides ? configWarning('autoParseNumbers'),
+	errors: settings.getErrors('autoParseNumbers')
+}) }}

@@ -6,6 +6,7 @@ use Craft;
 use craft\events\DefineBehaviorsEvent;
 use craft\events\DefineValueEvent;
 use onstuimig\FormieValidators\behaviours\FieldSettings;
+use onstuimig\FormieValidators\models\Settings;
 use onstuimig\FormieValidators\services\Validators;
 use verbb\formie\base\Field;
 use verbb\formie\controllers\FormsController;
@@ -27,6 +28,8 @@ use yii\base\Event;
  */
 class Plugin extends \craft\base\Plugin
 {
+	public bool $hasCpSettings = true;
+
 	public static function config(): array
 	{
 		return [
@@ -145,6 +148,27 @@ class Plugin extends \craft\base\Plugin
 			[$this->validators, 'handleFormsAfterAction']
 		);
 
+	}
+
+	protected function createSettingsModel(): Settings
+	{
+		return new Settings();
+	}
+
+	protected function settingsHtml(): ?string
+	{
+		// Get and pre-validate the settings
+		/** @var Settings $settings */
+		$settings = $this->getSettings();
+		$settings->validate();
+
+		// Get the settings that are being defined by the config file
+		$overrides = \Craft::$app->getConfig()->getConfigFromFile(strtolower($this->handle));
+
+		return Craft::$app->getView()->renderTemplate('formie-validators/settings', [
+			'settings' => $settings,
+			'overrides' => array_keys($overrides),
+		]);
 	}
 
 }

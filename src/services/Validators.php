@@ -35,7 +35,11 @@ class Validators extends Component
 		}
 
 		$builtInValidators = [
+			builtIn\MinChars::class,
 			builtIn\MaxChars::class,
+			builtIn\MinVal::class,
+			builtIn\MaxVal::class,
+			builtIn\Numeric::class,
 			builtIn\Iban::class,
 		];
 
@@ -114,6 +118,8 @@ class Validators extends Component
 		if(!in_array(get_class($field), $this->getAllowedTypes())) {
 			return;
 		}
+
+		Craft::$app->getView()->registerJsVar('FormieValidatorsSettings', Plugin::getInstance()->getSettings(), View::POS_BEGIN);
 		
 		$jsFileUrl = Craft::$app->getAssetManager()->getPublishedUrl('@onstuimig/FormieValidators/web/assets/frontend/dist/', true, 'validators.js');
 		Craft::$app->getView()->registerJsFile($jsFileUrl, ['position' => View::POS_BEGIN]);
@@ -241,6 +247,10 @@ class Validators extends Component
 		$formieValidatorErrorMessageFields = [];
 
 		$registeredValidators = $this->getRegisterdValidators();
+
+		// Sort validators by label
+		usort($registeredValidators, fn($a, $b) => strcmp($a->getLabel(), $b->getLabel()));
+
 		foreach($registeredValidators as $validator) {
 			if(!in_array($type, $validator->getFieldTypes())) continue;
 
