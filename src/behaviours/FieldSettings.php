@@ -10,7 +10,7 @@ use yii\base\Behavior;
 class FieldSettings extends Behavior
 {
 	public array $formieValidators = [];
-	public array $formieValidatorSettings = ['_init' => null];
+	public ?array $formieValidatorSettings = null;
 	public string $formieValidatorsErrorMessageOverride = '';
-	public array $formieValidatorErrorMessages = ['_init' => null];
+	public ?array $formieValidatorErrorMessages = null;
 }

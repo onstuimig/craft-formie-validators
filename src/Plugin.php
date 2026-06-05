@@ -11,6 +11,7 @@ use onstuimig\FormieValidators\services\Validators;
 use verbb\formie\base\Field;
 use verbb\formie\controllers\FormsController;
 use verbb\formie\controllers\StencilsController;
+use verbb\formie\elements\Form;
 use verbb\formie\elements\Submission;
 use verbb\formie\events\ModifyFrontEndJsTranslationsEvent;
 use verbb\formie\events\SubmissionRulesEvent;
@@ -107,7 +108,7 @@ class Plugin extends \craft\base\Plugin
 
 		Event::on(
 			Rendering::class,
-			Rendering::EVENT_MODIFY_FRONT_END_JS_TRANSLATIONS,
+			Rendering::EVENT_MODIFY_FRONTEND_JS_TRANSLATIONS,
 			function(ModifyFrontEndJsTranslationsEvent $event) {
 				if(!in_array('{attribute} is invalid.', $event->strings)) {
 					$event->strings[] = '{attribute} is invalid.';
@@ -137,6 +138,12 @@ class Plugin extends \craft\base\Plugin
 		);
 
 		Event::on(
+			Field::class,
+			Field::EVENT_MODIFY_FIELD_SCHEMA,
+			[$this->validators, 'handleFieldModifyFieldSchema']
+		);
+
+		/* Event::on(
 			FormsController::class, 
 			FormsController::EVENT_AFTER_ACTION, 
 			[$this->validators, 'handleFormsAfterAction']
@@ -147,7 +154,7 @@ class Plugin extends \craft\base\Plugin
 			StencilsController::EVENT_AFTER_ACTION, 
 			[$this->validators, 'handleFormsAfterAction']
 		);
-
+ */
 	}
 
 	protected function createSettingsModel(): Settings

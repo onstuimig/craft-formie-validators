@@ -28,6 +28,11 @@ interface RuleData {
 	field: HTMLElement;
 }
 
+interface ValidationRule {
+	type: string;
+	value?: string|true;
+}
+
 interface ValidatorCallbackOptions {
 	/** The `<input>` HTML element. */
 	input: HTMLInputElement;
@@ -40,25 +45,25 @@ interface ValidatorCallbackOptions {
 	/** A shortcut to the translation function for the `formie` category. */
 	t: (message: string, params?: { [key: string]: string }) => string;
 	/** Check if a rule is applied and with what value */
-	getRule: (rule: string) => boolean|string;
+	getRule: (rule: string) => false|ValidationRule;
 }
 
 (()=> {
 	window.FormieValidators = [];
 
-	document.addEventListener('onFormieInit', (e) => {
+	document.addEventListener('formie:validator:ready', (e) => {
 		const event = e as CustomEvent;
-		const $form: HTMLFormElement = event.detail.$form;
+		const { validator } = event.detail;
 
-		for (const validator of window.FormieValidators) {
-			if(validator.ruleString) {
-				validator.rule = new Function('{value, ruleValue, input, field}', validator.ruleString) as (ruleData: RuleData) => boolean;
+		for (const formieValidator of window.FormieValidators) {
+			if(formieValidator.ruleString) {
+				formieValidator.rule = new Function('{value, ruleValue, input, field}', formieValidator.ruleString) as (ruleData: RuleData) => boolean;
 			}
 
-			$form.formTheme.addValidator(validator.handle, (validatorCallBackOptions: ValidatorCallbackOptions) => {
-				return validatorRule(validator, validatorCallBackOptions);
+			validator.addValidator(formieValidator.handle, (validatorCallBackOptions: ValidatorCallbackOptions) => {
+				return validatorRule(formieValidator, validatorCallBackOptions);
 			}, (validatorCallBackOptions: ValidatorCallbackOptions) => {
-				return validatorMessage(validator, validatorCallBackOptions);
+				return validatorMessage(formieValidator, validatorCallBackOptions);
 			});
 		}
 	});
@@ -66,10 +71,12 @@ interface ValidatorCallbackOptions {
 	function validatorRule(validator: FormieValidator, validatorCallBackOptions: ValidatorCallbackOptions): boolean {
 		const { input, field, getRule } = validatorCallBackOptions;
 
-		const ruleValue = getRule(validator.handle);
-		if(ruleValue === false) return true;
-
+		const rule = getRule(validator.handle);
+		if(rule === false) return true;
+		
 		if(!validator.rule) return true;
+
+		const ruleValue = rule.value ?? true;
 
 		// Don't validate empty fields
 		if(input.value === '') return true;
@@ -106,7 +113,8 @@ interface ValidatorCallbackOptions {
 			return null;
 		}
 
-		const ruleValue = getRule(validator.handle);
+		const rule = getRule(validator.handle);
+		const ruleValue = rule ? (rule.value ?? true) : false;
 
 		return t(errorMessage, {
 			attribute: label,

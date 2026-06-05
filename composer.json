@@ -1,7 +1,7 @@
 {
   "name": "onstuimig/craft-formie-validators",
   "description": "Easy to use field validators for Formie",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "type": "craft-plugin",
   "keywords": ["formie", "validation", "validator"],
   "license": "proprietary",
@@ -20,7 +20,7 @@
   "require": {
 	"php": ">=8.2",
     "craftcms/cms": "^5.0.0",
-	"verbb/formie": "^3.0.0",
+	"verbb/formie": "^4.0.0-beta.1",
     "globalcitizen/php-iban": "^4.2"
   },
   "require-dev": {

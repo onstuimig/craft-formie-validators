@@ -9,9 +9,11 @@ use onstuimig\FormieValidators\base\YiiValidator;
 use onstuimig\FormieValidators\events\RegisterValidatorsEvent;
 use onstuimig\FormieValidators\Plugin;
 use onstuimig\FormieValidators\validators as builtIn;
+use verbb\formie\base\ContainerParentField;
 use verbb\formie\base\Field;
 use verbb\formie\base\NestedField;
 use verbb\formie\events\ModifyFieldHtmlTagEvent;
+use verbb\formie\events\ModifyFieldSchemaEvent;
 use verbb\formie\helpers\Html;
 use verbb\formie\helpers\SchemaHelper;
 use yii\base\ActionEvent;
@@ -79,11 +81,11 @@ class Validators extends Component
 	public function addFieldRules(Field $field, array &$rules) {
 		
 		if(!empty($field->formieValidators)) {
-			$fieldHandle = implode('.', $field->getFullHandle());
+			$fieldHandle = implode('.', $field->handlePath());
 
 			$addDefaultValidatorRule = false;
-			foreach($field->formieValidators as $validatorSelection) {
-				$validator = Plugin::getInstance()->validators->getValidatorByHandle($validatorSelection['value']);
+			foreach($field->formieValidators as $validatorHandle) {
+				$validator = Plugin::getInstance()->validators->getValidatorByHandle($validatorHandle);
 				if(!$validator) continue;
 
 				$validatorData = $field->formieValidatorSettings[$validator->getHandle()] ?? null;
@@ -101,7 +103,7 @@ class Validators extends Component
 			}
 		}
 
-		if($field instanceof NestedField) {
+		if($field instanceof ContainerParentField) {
 			foreach ($field->getFields() as $nestedField) {
 				$this->addFieldRules($nestedField, $rules);
 			}
@@ -129,8 +131,8 @@ class Validators extends Component
 			if($event->tag) {
 				$errorMessageOverride = $field->formieValidatorsErrorMessageOverride ?? '';
 
-				$existingValidationString = $event->tag->attributes['data-validation'] ?? $event->tag->attributes['data']['validation'] ?? null;
-				$existingValidators = $existingValidationString ? explode('|', $existingValidationString) : [];
+				$existingValidationString = $event->tag->attributes['data-formie-validation'] ?? $event->tag->attributes['data']['validation'] ?? null;
+				$existingValidators = $existingValidationString ? json_decode($existingValidationString) : [];
 				$existingValidators = array_filter(array_map('trim', $existingValidators));
 
 				$validators = [];
@@ -140,8 +142,7 @@ class Validators extends Component
 				}
 
 				$customErrorMessages = [];
-				foreach($field->formieValidators as $validatorSelection) {
-					$validatorHandle = $validatorSelection['value'];
+				foreach($field->formieValidators as $validatorHandle) {
 					$validators[$validatorHandle] = $field->formieValidatorSettings[$validatorHandle] ?? true;
 
 					$validator = $this->getValidatorByHandle($validatorHandle);
@@ -153,12 +154,18 @@ class Validators extends Component
 				}
 
 				$validatorStrings = [];
+				$validatorObjects = [];
 				foreach($validators as $validator => $value) {
 					$validatorStrings[] = $validator . ($value === true ? '' : ':' . $value);
+					$validatorObjects[] = [
+						'type' => $validator,
+						'value' => $value ?? null
+					];
 				}
 
 				$fieldAttributes = [
-					'data-validation' => implode('|', $validatorStrings),
+					// 'data-formie-validation' => implode('|', $validatorStrings),
+					'data-formie-validation' => json_encode($validatorObjects),
 				];
 
 				if ($errorMessageOverride) {
@@ -176,7 +183,7 @@ class Validators extends Component
 		}
 	}
 	
-	public function handleFormsAfterAction(ActionEvent $event) 
+	/* public function handleFormsAfterAction(ActionEvent $event) 
 	{
 		if($event->action->id !== 'edit') {
 			return;
@@ -193,10 +200,41 @@ class Validators extends Component
 		$variables['jsBuilderConfig']['fields'] = $this->modifyFormieFieldTypes($variables['jsBuilderConfig']['fields']);
 		
 		$event->result->variables = $variables;
+	} */
+
+	public function handleFieldModifyFieldSchema(ModifyFieldSchemaEvent $event)
+	{
+		/** @var Field $field */
+		$field = $event->sender;
+
+		$tabs = $event->tabs;
+
+		$type = $field->getType();
+
+		if(!in_array($type, $this->getAllowedTypes())) return;
+
+		$fieldSchema = $this->defineValidatorsSchema($type);
+		$tabLabel = Craft::t('formie-validators', 'Validators');
+
+		$tab = [
+			'handle' => 'formieValidators',
+			'label' => $tabLabel,
+			'content' => SchemaHelper::normalizeSchema($fieldSchema),
+		];
+
+		$tabIndex = 2;
+
+		if(count($tabs) < $tabIndex) {
+			$tabIndex = 1;
+		}
+
+		array_splice($tabs, $tabIndex, 0, [$tab]);
+
+		$event->tabs = $tabs;
 	}
 
 
-	private function modifyFormieFieldTypes(array $fieldsConfig): array
+	/* private function modifyFormieFieldTypes(array $fieldsConfig): array
 	{
 		foreach($fieldsConfig as &$fieldConfigGroup) {
 			if(empty($fieldConfigGroup['fields'])) continue;
@@ -239,7 +277,7 @@ class Validators extends Component
 		}
 		
 		return $fieldsConfig;
-	}
+	} */
 
 	private function defineValidatorsSchema(string $type): array
 	{
@@ -266,7 +304,7 @@ class Validators extends Component
 			$formieValidatorErrorMessageFields[] = SchemaHelper::textField([
 				'label' => Craft::t('formie-validators', '{validator}: Error message', ['validator' => $validatorLabel]),
 				'name' => $validatorHandle,
-				'if' => '$get(formieValidatorsErrorMessageOverride).value == "" && $get(hasValidator).value.' . $validatorHandle . ' == true',
+				'if' => 'formieValidatorsErrorMessageOverride == "" && "' . $validatorHandle . '"in formieValidators',
 				'placeholder' => $validator->getErrorMessage() ?? '',
 			]);
 
@@ -277,7 +315,7 @@ class Validators extends Component
 					$validatorDataField,
 					[
 						'name' => $validatorHandle,
-						'if' => '$get(hasValidator).value.' . $validatorHandle . ' == true',
+						'if' => '"' . $validatorHandle . '" in formieValidators',
 					]
 				);
 
@@ -297,33 +335,32 @@ class Validators extends Component
 		}
 
 		return [
-			SchemaHelper::multiSelectField([
+			SchemaHelper::comboboxField([
 				'label' => Craft::t('formie-validators', 'Validators'),
-				'help' => Craft::t('formie-validators', 'Add validators to the field.'),
+				'instructions' => Craft::t('formie-validators', 'Add validators to the field.'),
 				'name' => 'formieValidators',
 				'options' => $formieValidatorsOptions,
+				'multiple' => true,
 			]),
-			[
-				'$formkit' => 'hidden',
-				'value'    => '',
-				'id'       => 'hasValidator',
-				'ignore'   => true,
-			],
-			[
-				'$formkit' => 'group',
+			// [
+			// 	'$field' => 'hidden',
+			// 	'value'    => '',
+			// 	'id'       => 'hasValidator',
+			// 	'ignore'   => true,
+			// ],
+			SchemaHelper::groupField([
 				'name' => 'formieValidatorSettings',
 				'children' => $formieValidatorSettingsFields,
-			],
+			]),
 			SchemaHelper::textField([
 				'label' => Craft::t('formie-validators', 'Override Error message'),
-				'help' => Craft::t('formie-validators', 'Custom error message to display when any of the validators fail.'),
+				'instructions' => Craft::t('formie-validators', 'Custom error message to display when any of the validators fail.'),
 				'name' => 'formieValidatorsErrorMessageOverride'
 			]),
-			[
-				'$formkit' => 'group',
+			SchemaHelper::groupField([
 				'name' => 'formieValidatorErrorMessages',
 				'children' => $formieValidatorErrorMessageFields,
-			],
+			]),
 		];
 	}
 }
