@@ -35,12 +35,13 @@ class Validators extends Component
 		}
 
 		$builtInValidators = [
+			builtIn\Iban::class,
 			builtIn\MinChars::class,
 			builtIn\MaxChars::class,
 			builtIn\MinVal::class,
 			builtIn\MaxVal::class,
 			builtIn\Numeric::class,
-			builtIn\Iban::class,
+			builtIn\Regex::class,
 		];
 
 		$event = new RegisterValidatorsEvent([

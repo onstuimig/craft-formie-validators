@@ -42,4 +42,10 @@ return [
 	'Max Decimals' => 'Max Decimals',
 	'Maximum number of decimals allowed for this field.' => 'Maximum number of decimals allowed for this field.',
 	'{label} is not a valid number.' => '{label} is not a valid number.',
+
+	// Regex
+	'Regex' => 'Regex',
+	'Regular expression' => 'Regular expression',
+	'The regular expression to validate against.' => 'The regular expression to validate against.',
+	'{label} is not valid.' => '{label} is not valid.',
 ];
