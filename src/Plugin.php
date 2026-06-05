@@ -29,6 +29,7 @@ use yii\base\Event;
  */
 class Plugin extends \craft\base\Plugin
 {
+	public string $schemaVersion = '2.0.0';
 	public bool $hasCpSettings = true;
 
 	public static function config(): array
