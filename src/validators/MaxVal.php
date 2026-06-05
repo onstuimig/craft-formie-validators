@@ -16,7 +16,7 @@ class MaxVal extends Validator {
 	{
 		return SchemaHelper::numberField([
 			'label' => Craft::t('formie-validators', 'Max value'),
-			'help' => Craft::t('formie-validators', 'Maximum value allowed for this field.'),
+			'instructions' => Craft::t('formie-validators', 'Maximum value allowed for this field.'),
 			'required' => true,
 			'step' => 0.01,
 			'number' => 'float'

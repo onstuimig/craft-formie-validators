@@ -16,7 +16,7 @@ class MaxChars extends Validator
 	{
 		return SchemaHelper::numberField([
 			'label' => Craft::t('formie-validators', 'Max characters'),
-			'help' => Craft::t('formie-validators', 'Maximum number of characters allowed for this field.'),
+			'instructions' => Craft::t('formie-validators', 'Maximum number of characters allowed for this field.'),
 			'required' => true,
 			'step' => 1,
 			'number' => 'integer'

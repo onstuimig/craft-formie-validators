@@ -134,8 +134,8 @@ class Plugin extends \craft\base\Plugin
 		
 		Event::on(
 			Field::class,
-			Field::EVENT_MODIFY_HTML_TAG,
-			[$this->validators, 'handleFieldModifyHtmlTag']
+			Field::EVENT_MODIFY_SLOT_TAG,
+			[$this->validators, 'handleFieldModifySlotTag']
 		);
 
 		Event::on(

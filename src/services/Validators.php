@@ -11,12 +11,10 @@ use onstuimig\FormieValidators\Plugin;
 use onstuimig\FormieValidators\validators as builtIn;
 use verbb\formie\base\ContainerParentField;
 use verbb\formie\base\Field;
-use verbb\formie\base\NestedField;
-use verbb\formie\events\ModifyFieldHtmlTagEvent;
 use verbb\formie\events\ModifyFieldSchemaEvent;
+use verbb\formie\events\ModifyFieldSlotTagEvent;
 use verbb\formie\helpers\Html;
 use verbb\formie\helpers\SchemaHelper;
-use yii\base\ActionEvent;
 
 class Validators extends Component
 {
@@ -110,7 +108,7 @@ class Validators extends Component
 		}
 	}
 
-	public function handleFieldModifyHtmlTag(ModifyFieldHtmlTagEvent $event) 
+	public function handleFieldModifySlotTag(ModifyFieldSlotTagEvent $event) 
 	{
 		$field = $event->field;
 

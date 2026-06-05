@@ -120,7 +120,7 @@ interface ValidatorCallbackOptions {
 			attribute: label,
 			label,
 			value: input.value?.trim(),
-			ruleValue: typeof ruleValue === 'string' ? ruleValue : ''
+			ruleValue: typeof ruleValue === 'boolean' ? '' : ruleValue
 		});
 	}
 })();

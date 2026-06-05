@@ -16,7 +16,7 @@ class MinChars extends Validator
 	{
 		return SchemaHelper::numberField([
 			'label' => Craft::t('formie-validators', 'Min characters'),
-			'help' => Craft::t('formie-validators', 'Minimum number of characters required for this field.'),
+			'instructions' => Craft::t('formie-validators', 'Minimum number of characters required for this field.'),
 			'required' => true,
 			'step' => 1,
 			'number' => 'integer'

@@ -16,7 +16,7 @@ class MinVal extends Validator {
 	{
 		return SchemaHelper::numberField([
 			'label' => Craft::t('formie-validators', 'Min value'),
-			'help' => Craft::t('formie-validators', 'Minimum value allowed for this field.'),
+			'instructions' => Craft::t('formie-validators', 'Minimum value allowed for this field.'),
 			'required' => true,
 			'step' => 0.01,
 			'number' => 'float'

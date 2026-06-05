@@ -16,7 +16,7 @@ class Numeric extends Validator {
 	{
 		return SchemaHelper::numberField([
 			'label' => Craft::t('formie-validators', 'Max Decimals'),
-			'help' => Craft::t('formie-validators', 'Maximum number of decimals allowed for this field.'),
+			'instructions' => Craft::t('formie-validators', 'Maximum number of decimals allowed for this field.'),
 			'required' => false,
 			'step' => 1,
 			'number' => 'integer'

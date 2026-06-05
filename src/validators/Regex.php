@@ -16,7 +16,7 @@ class Regex extends Validator {
 	{
 		return SchemaHelper::textField([
 			'label' => Craft::t('formie-validators', 'Regular expression'),
-			'help' => Craft::t('formie-validators', 'The regular expression to validate against.'),
+			'instructions' => Craft::t('formie-validators', 'The regular expression to validate against.'),
 			'placeholder' => '/(.*)/',
 			'required' => true
 		]);
