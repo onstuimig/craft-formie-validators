@@ -145,6 +145,8 @@ class Validators extends Component
 
 					$validator = $this->getValidatorByHandle($validatorHandle);
 
+					if(!$validator) continue;
+
 					$validatorJson = json_encode($validator);
 					Craft::$app->getView()->registerJs("window.FormieValidators.push({$validatorJson});", View::POS_END, 'formie-validators-'.$validator->getHandle());
 
