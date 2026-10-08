@@ -220,10 +220,10 @@ class Validators extends Component
 			'content' => SchemaHelper::normalizeSchema($fieldSchema),
 		];
 
-		$tabIndex = 2;
+		$tabIndex = 3;
 
 		if(count($tabs) < $tabIndex) {
-			$tabIndex = 1;
+			$tabIndex = count($tabs);
 		}
 
 		array_splice($tabs, $tabIndex, 0, [$tab]);
