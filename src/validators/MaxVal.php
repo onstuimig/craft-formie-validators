@@ -41,7 +41,7 @@ class MaxVal extends Validator {
 
 	public function validateJs(): string
 	{
-		return  <<<JS
+		return  <<<'JS'
 			const {parseNumber} = window.FormieValidatorsJs['_helpers'];
 			
 			if(!ruleValue) ruleValue = 0;

@@ -68,7 +68,7 @@ abstract class Validator implements \JsonSerializable
 	 * ```php
 	 * public function validateJs(): string
 	 * {
-	 * 	return <<<JS
+	 * 	return <<<'JS'
 	 * 		if (value != ruleValue) { 
 	 * 			return false;
 	 * 		} else {
@@ -115,9 +115,6 @@ abstract class Validator implements \JsonSerializable
 
 		// Condense multiple white spaces
 		$ruleString = preg_replace(array("/\s+\n/", "/\n\s+/", "/ +/"), array("\n", "\n ", " "), $ruleString);
-
-		// Escape backslashes to account for extra evaluation in `new Function()` on the JS side
-		$ruleString = addcslashes($ruleString, "\\");
 
 		return [
 			'handle' => static::getHandle(),

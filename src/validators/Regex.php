@@ -29,7 +29,7 @@ class Regex extends Validator {
 
 	public function validateJs(): string
 	{
-		return  <<<JS
+		return  <<<'JS'
 			const lastSlash = ruleValue.lastIndexOf("/");
 			const regexBody = ruleValue.slice(1, lastSlash);
 			const regexFlags = ruleValue.slice(lastSlash + 1);

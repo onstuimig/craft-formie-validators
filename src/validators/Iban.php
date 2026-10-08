@@ -18,7 +18,7 @@ class Iban extends Validator {
 
 	public function validateJs(): string
 	{
-		return  <<<JS
+		return  <<<'JS'
 			const {electronicFormatIBAN, isValidIBAN} = window.FormieValidatorsJs['iban'];
 			const iban = electronicFormatIBAN(value);
 			return isValidIBAN(iban);
