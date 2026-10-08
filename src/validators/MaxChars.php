@@ -34,7 +34,7 @@ class MaxChars extends Validator
 
 	public function validateJs(): string
 	{
-		return <<<JS
+		return <<<'JS'
 			if(!ruleValue || isNaN(ruleValue)) return true;
 			return value.length <= parseFloat(ruleValue);
 		JS;

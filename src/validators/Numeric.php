@@ -55,7 +55,7 @@ class Numeric extends Validator {
 
 	public function validateJs(): string
 	{
-		return  <<<JS
+		return  <<<'JS'
 			const {parseNumber, countDecimals} = window.FormieValidatorsJs['_helpers'];
 			
 			let maxDecimals = null;
