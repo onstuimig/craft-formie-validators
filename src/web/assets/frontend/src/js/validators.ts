@@ -1,17 +1,11 @@
-import { electronicFormatIBAN, isValidIBAN } from "ibantools";
 import { countDecimals, parseNumber } from "./helpers/Helpers";
 
-window.FormieValidatorsJs = [];
+window.FormieValidatorsJs = window.FormieValidatorsJs || {};
 
 window.FormieValidatorsJs['_helpers'] = {
 	parseNumber,
 	countDecimals
 }
-
-window.FormieValidatorsJs['iban'] = {
-	electronicFormatIBAN,
-	isValidIBAN
-};
 
 export interface FormieValidator {
 	handle: string;

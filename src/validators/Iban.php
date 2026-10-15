@@ -2,6 +2,7 @@
 namespace onstuimig\FormieValidators\validators;
 
 use Craft;
+use craft\web\View;
 use onstuimig\FormieValidators\base\Validator;
 
 class Iban extends Validator {
@@ -18,6 +19,10 @@ class Iban extends Validator {
 
 	public function validateJs(): string
 	{
+		// Register Separate IBAN JS
+		$jsFileUrl = Craft::$app->getAssetManager()->getPublishedUrl('@onstuimig/FormieValidators/web/assets/frontend/dist/validators/', true, 'iban.js');
+		Craft::$app->getView()->registerJsFile($jsFileUrl, ['position' => View::POS_END]);
+		
 		return  <<<'JS'
 			const {electronicFormatIBAN, isValidIBAN} = window.FormieValidatorsJs['iban'];
 			const iban = electronicFormatIBAN(value);
