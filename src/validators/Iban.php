@@ -1,11 +1,13 @@
 <?php
+
 namespace onstuimig\FormieValidators\validators;
 
 use Craft;
 use craft\web\View;
 use onstuimig\FormieValidators\base\Validator;
 
-class Iban extends Validator {
+class Iban extends Validator
+{
 	public static function getLabel(): string
 	{
 		return Craft::t('formie-validators', 'IBAN');
@@ -13,7 +15,6 @@ class Iban extends Validator {
 
 	public function validate(string $value, ?string $ruleValue): bool
 	{
-
 		return verify_iban($value);
 	}
 

@@ -15,7 +15,7 @@ return [
 
 	// IBAN
 	'IBAN' => 'IBAN',
-	'{label} is not a valid IBAN.' => '{label} is not a valid IBAN.', 
+	'{label} is not a valid IBAN.' => '{label} is not a valid IBAN.',
 	
 	// Min Chars
 	'Min characters' => 'Min characters',

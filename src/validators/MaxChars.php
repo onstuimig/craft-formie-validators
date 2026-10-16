@@ -1,4 +1,5 @@
 <?php
+
 namespace onstuimig\FormieValidators\validators;
 
 use Craft;
@@ -19,13 +20,13 @@ class MaxChars extends Validator
 			'help' => Craft::t('formie-validators', 'Maximum number of characters allowed for this field.'),
 			'required' => true,
 			'step' => 1,
-			'number' => 'integer'
+			'number' => 'integer',
 		]);
 	}
 
 	public function validate(string $value, ?string $ruleValue): bool
 	{
-		if(!isset($ruleValue) || !is_numeric($ruleValue)) {
+		if (!isset($ruleValue) || !is_numeric($ruleValue)) {
 			return true;
 		}
 

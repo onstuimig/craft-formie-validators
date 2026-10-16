@@ -1,4 +1,5 @@
 <?php
+
 namespace onstuimig\FormieValidators\base;
 
 use Craft;
@@ -9,7 +10,6 @@ use yii\validators\Validator;
 
 class YiiValidator extends Validator
 {
-
 	/**
 	 * @inheritdoc
 	 */
@@ -18,17 +18,17 @@ class YiiValidator extends Validator
 		/** @var Submission $submission */
 		$submission = $model;
 		$fieldKey = $attribute;
-		if(str_starts_with($fieldKey, 'field:')) {
+		if (str_starts_with($fieldKey, 'field:')) {
 			$fieldKey = substr($fieldKey, 6);
 		}
 
 		$fieldParts = explode('.', $fieldKey);
 		$field = $submission;
-		foreach($fieldParts as $part) {
+		foreach ($fieldParts as $part) {
 			$field = $field->getFieldByHandle($part);
 		}
 
-		if(!$field || !($field instanceof Field) || !$field->formieValidators) {
+		if (!$field || !($field instanceof Field) || !$field->formieValidators) {
 			return;
 		}
 
@@ -37,15 +37,15 @@ class YiiValidator extends Validator
 		$errorMessageOverride = $field->formieValidatorsErrorMessageOverride ?? '';
 
 		$errors = [];
-		foreach($field->formieValidators as $validatorSelection) {
+		foreach ($field->formieValidators as $validatorSelection) {
 			$validatorHandle = $validatorSelection['value'];
 			$validator = Plugin::getInstance()->validators->getValidatorByHandle($validatorHandle);
-			if(!$validator) {
+			if (!$validator) {
 				continue;
 			}
 
 			// Allow overruling validator with custom rules
-			if(!empty($validator->rules())) {
+			if (!empty($validator->rules())) {
 				continue;
 			}
 
@@ -53,18 +53,18 @@ class YiiValidator extends Validator
 			$customErrorMessage = $field->formieValidatorErrorMessages[$validatorHandle] ?? '';
 
 			$valid = $validator->validate($value, $ruleValue);
-			if($valid) {
+			if ($valid) {
 				continue;
 			}
 
 			$errorMessage = $validator->getErrorMessage();
-			if(!empty($errorMessageOverride)) {
+			if (!empty($errorMessageOverride)) {
 				$errorMessage = $errorMessageOverride;
-			}elseif(!empty($customErrorMessage)) {
+			} elseif (!empty($customErrorMessage)) {
 				$errorMessage = $customErrorMessage;
 			}
 
-			if(empty($errorMessage)) {
+			if (empty($errorMessage)) {
 				$errorMessage = '{attribute} is invalid.';
 			}
 
@@ -75,14 +75,13 @@ class YiiValidator extends Validator
 				'ruleValue' => $ruleValue,
 			]);
 
-			if(!in_array($error, $errors)) {
+			if (!in_array($error, $errors)) {
 				$errors[] = $error;
 			}
 		}
 
-		foreach($errors as $error) {
+		foreach ($errors as $error) {
 			$this->addError($model, $attribute, $error);
 		}
 	}
-
 }

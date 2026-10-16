@@ -1,18 +1,19 @@
 <?php
+
 namespace onstuimig\FormieValidators\helpers;
 
 use onstuimig\FormieValidators\Plugin;
 
 class ValidatorHelper
 {
-
 	/**
 	 * Parse number string, interpeting the thousand and decimal separators
 	 *
 	 * @param string|integer|float $value
 	 * @return float
 	 */
-	public static function parseNumber(string|int|float $value) {
+	public static function parseNumber(string|int|float $value)
+	{
 		if (!is_string($value)) {
 			return (float) $value;
 		}
@@ -25,11 +26,11 @@ class ValidatorHelper
 		$value = trim($value);
 
 		$hasComma = str_contains($value, ',');
-		$hasDot   = str_contains($value, '.');
+		$hasDot = str_contains($value, '.');
 
 		if ($hasComma && $hasDot) {
 			$lastComma = strrpos($value, ',');
-			$lastDot   = strrpos($value, '.');
+			$lastDot = strrpos($value, '.');
 
 			if ($lastComma > $lastDot) {
 				// e.g. "1.751.250,25" — dot is thousands, comma is decimal
@@ -39,9 +40,8 @@ class ValidatorHelper
 				// e.g. "1,751,250.25" — comma is thousands, dot is decimal
 				$value = str_replace(',', '', $value);
 			}
-
 		} elseif ($hasComma) {
-			$parts      = explode(',', $value);
+			$parts = explode(',', $value);
 			$isThousands = count($parts) > 2 // Fall back to decimals if there is only one separator
 				&& strlen($parts[0]) <= 3
 				&& count(array_filter(array_slice($parts, 1), fn($p) => strlen($p) === 3)) === count($parts) - 1;
@@ -51,9 +51,8 @@ class ValidatorHelper
 			} else {
 				$value = str_replace(',', '.', $value);
 			}
-
 		} elseif ($hasDot) {
-			$parts       = explode('.', $value);
+			$parts = explode('.', $value);
 			$isThousands = count($parts) > 2 // Fall back to decimals if there is only one separator
 				&& strlen($parts[0]) <= 3
 				&& count(array_filter(array_slice($parts, 1), fn($p) => strlen($p) === 3)) === count($parts) - 1;
@@ -69,11 +68,12 @@ class ValidatorHelper
 
 	/**
 	 * Returns the number of decimal places in a float
-	 * 
+	 *
 	 * @param float $value
 	 * @return int
 	 */
-	public static function countDecimals(float $value): int {
+	public static function countDecimals(float $value): int
+	{
 		$str = (string) $value;
 
 		// Handle scientific notation (e.g. "1.0E-7")
@@ -85,5 +85,4 @@ class ValidatorHelper
 		$parts = explode('.', $str);
 		return isset($parts[1]) ? strlen($parts[1]) : 0;
 	}
-
 }

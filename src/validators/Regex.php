@@ -1,12 +1,13 @@
 <?php
+
 namespace onstuimig\FormieValidators\validators;
 
 use Craft;
 use onstuimig\FormieValidators\base\Validator;
-use onstuimig\FormieValidators\helpers\ValidatorHelper;
 use verbb\formie\helpers\SchemaHelper;
 
-class Regex extends Validator {
+class Regex extends Validator
+{
 	public static function getLabel(): string
 	{
 		return Craft::t('formie-validators', 'Regex');
@@ -18,7 +19,7 @@ class Regex extends Validator {
 			'label' => Craft::t('formie-validators', 'Regular expression'),
 			'help' => Craft::t('formie-validators', 'The regular expression to validate against.'),
 			'placeholder' => '/(.*)/',
-			'required' => true
+			'required' => true,
 		]);
 	}
 

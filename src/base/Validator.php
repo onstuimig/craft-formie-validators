@@ -1,4 +1,5 @@
 <?php
+
 namespace onstuimig\FormieValidators\base;
 
 use verbb\formie\fields;
@@ -27,7 +28,7 @@ abstract class Validator implements \JsonSerializable
 	public function getFieldTypes(): array
 	{
 		return [
-			fields\SingleLineText::class
+			fields\SingleLineText::class,
 		];
 	}
 
@@ -60,16 +61,16 @@ abstract class Validator implements \JsonSerializable
 	 * - `field`: The field element
 	 * - `input`: The input element
 	 * - `ruleValue`: The rule value if set
-	 * 
+	 *
 	 * The return value of the JS code should be a boolean
 	 *
-	 * @example 
-	 * 
+	 * @example
+	 *
 	 * ```php
 	 * public function validateJs(): string
 	 * {
 	 * 	return <<<'JS'
-	 * 		if (value != ruleValue) { 
+	 * 		if (value != ruleValue) {
 	 * 			return false;
 	 * 		} else {
 	 * 			return true;
@@ -89,7 +90,7 @@ abstract class Validator implements \JsonSerializable
 	/**
 	 * Returns the error message for the validator
 	 * The message is run through `Craft::t()` with the `formie` category to allow overrides on the project level
-	 * 
+	 *
 	 * @return string
 	 */
 	public function getErrorMessage(): string
@@ -101,7 +102,7 @@ abstract class Validator implements \JsonSerializable
 	/**
 	 * Returns the submission validation rules for the validator.
 	 * Following the [Yii validation rules](https://www.yiiframework.com/doc/guide/2.0/en/input-validation#declaring-rules).
-	 * 
+	 *
 	 */
 	protected function defineRules(mixed $ruleValue = null): array
 	{

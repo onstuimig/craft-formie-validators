@@ -1,4 +1,5 @@
 <?php
+
 namespace onstuimig\FormieValidators\behaviours;
 
 use verbb\formie\base\Field;

@@ -1,4 +1,5 @@
 <?php
+
 namespace onstuimig\FormieValidators\validators;
 
 use Craft;
@@ -6,7 +7,8 @@ use onstuimig\FormieValidators\base\Validator;
 use onstuimig\FormieValidators\helpers\ValidatorHelper;
 use verbb\formie\helpers\SchemaHelper;
 
-class Numeric extends Validator {
+class Numeric extends Validator
+{
 	public static function getLabel(): string
 	{
 		return Craft::t('formie-validators', 'Numeric');
@@ -19,33 +21,33 @@ class Numeric extends Validator {
 			'help' => Craft::t('formie-validators', 'Maximum number of decimals allowed for this field.'),
 			'required' => false,
 			'step' => 1,
-			'number' => 'integer'
+			'number' => 'integer',
 		]);
 	}
 
 	public function validate(string $value, ?string $ruleValue): bool
 	{
 		$maxDecimals = null;
-		if(!empty($ruleValue)) {
+		if (!empty($ruleValue)) {
 			$maxDecimals = intval($ruleValue);
-			if(is_nan($maxDecimals)) {
+			if (is_nan($maxDecimals)) {
 				$maxDecimals = null;
 			}
 		}
 
-		if(!preg_match('/^[0-9.,]+$/', $value)) {
+		if (!preg_match('/^[0-9.,]+$/', $value)) {
 			return false;
 		}
 
 		$numberValue = ValidatorHelper::parseNumber($value);
 
-		if(is_nan($numberValue) || !is_finite($numberValue)) {
+		if (is_nan($numberValue) || !is_finite($numberValue)) {
 			return false;
 		}
 
-		if($maxDecimals !== null) {
+		if ($maxDecimals !== null) {
 			$decimals = ValidatorHelper::countDecimals($numberValue);
-			if($decimals > $maxDecimals) {
+			if ($decimals > $maxDecimals) {
 				return false;
 			}
 		}
