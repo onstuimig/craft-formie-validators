@@ -4,7 +4,7 @@ namespace onstuimig\FormieValidators\migrations;
 
 use Craft;
 use craft\db\Migration;
-use verbb\formie\records\Field as FieldRecord;
+use verbb\formie\records\FieldDefinitionRecord;
 
 /**
  * m260605_142227_formie4 migration.
@@ -16,8 +16,8 @@ class m260605_142227_formie4 extends Migration
 	 */
 	public function safeUp(): bool
 	{
-		/** @var FieldRecord[] */
-		$fields = FieldRecord::find()->all();
+		/** @var FieldDefinitionRecord[] */
+		$fields = FieldDefinitionRecord::find()->all();
 
 		foreach ($fields as $field) {
 			$settings = json_decode($field->settings);
