@@ -4,14 +4,14 @@ import { resolve } from 'path'
 import { existsSync, readdirSync, rmSync } from 'fs';
 
 const iifeLib = (entry: string, name: string) => ({
-    entry: resolve(__dirname, entry),
-    name,
-    formats: ['iife'],
-    fileName: (format, entryName) => `${entryName}.js`,
+	entry: resolve(import.meta.dirname, entry),
+	name,
+	formats: ['iife'],
+	fileName: (format, entryName) => `${entryName}.js`,
 } as LibraryOptions )
 
 let validatorJs = [];
-let validatorJsFiles = readdirSync(resolve(__dirname, 'src/js/validators'));
+let validatorJsFiles = readdirSync(resolve(import.meta.dirname, 'src/js/validators'));
 for (const file of validatorJsFiles) {
 	if (file.endsWith('.ts')) {
 		validatorJs.push(file.replace('.ts', ''));

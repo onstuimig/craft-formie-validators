@@ -2,6 +2,7 @@
 	"name": "formie-validators",
 	"version": "1.0.0",
 	"private": true,
+	"type": "module",
 	"scripts": {
 		"dev": "npm run frontend & npm run cp",
 		"build": "npm run frontend-build && npm run cp-build",
@@ -11,9 +12,9 @@
 		"cp-build": "cd ./src/web/assets/cp && npx vite build"
 	},
 	"devDependencies": {
-		"@types/node": "^25.5.2",
+		"@types/node": "^25.9.9",
 		"typescript": "^6.0.2",
-		"vite": "^8.0.7"
+		"vite": "^8.3.4"
 	},
 	"dependencies": {
 		"ibantools": "^4.5.4"
