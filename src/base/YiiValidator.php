@@ -38,7 +38,7 @@ class YiiValidator extends Validator
 
 		$errors = [];
 		foreach($field->formieValidators as $validatorSelection) {
-			$validatorHandle = $validatorSelection['value'];
+			$validatorHandle = $validatorSelection;
 			$validator = Plugin::getInstance()->validators->getValidatorByHandle($validatorHandle);
 			if(!$validator) {
 				continue;
