@@ -1,4 +1,5 @@
 <?php
+
 namespace onstuimig\FormieValidators\events;
 
 use yii\base\Event;

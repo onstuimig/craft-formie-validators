@@ -11,7 +11,6 @@ use onstuimig\FormieValidators\services\Validators;
 use verbb\formie\base\Field;
 use verbb\formie\controllers\FormsController;
 use verbb\formie\controllers\StencilsController;
-use verbb\formie\elements\Form;
 use verbb\formie\elements\Submission;
 use verbb\formie\events\ModifyBrowserJsTranslationsEvent;
 use verbb\formie\events\SubmissionRulesEvent;
@@ -48,7 +47,6 @@ class Plugin extends \craft\base\Plugin
 		// Any code that creates an element query or loads Twig should be deferred until
 		// after Craft is fully initialized, to avoid conflicts with other plugins/modules
 		Craft::$app->onInit(function() {
-
 		});
 	}
 
@@ -61,7 +59,7 @@ class Plugin extends \craft\base\Plugin
 				/** @var Field|null $field */
 				$field = $event->sender;
 
-				if(!in_array(get_class($field), $this->validators->getAllowedTypes())) {
+				if (!in_array(get_class($field), $this->validators->getAllowedTypes())) {
 					return;
 				}
 
@@ -76,7 +74,7 @@ class Plugin extends \craft\base\Plugin
 				/** @var Field|null $field */
 				$field = $event->sender;
 
-				if(!in_array(get_class($field), $this->validators->getAllowedTypes())) {
+				if (!in_array(get_class($field), $this->validators->getAllowedTypes())) {
 					return;
 				}
 
@@ -111,7 +109,7 @@ class Plugin extends \craft\base\Plugin
 			Rendering::class,
 			Rendering::EVENT_MODIFY_BROWSER_JS_TRANSLATIONS,
 			function(ModifyBrowserJsTranslationsEvent $event) {
-				if(!in_array('{attribute} is invalid.', $event->strings)) {
+				if (!in_array('{attribute} is invalid.', $event->strings)) {
 					$event->strings[] = '{attribute} is invalid.';
 				}
 
@@ -120,10 +118,10 @@ class Plugin extends \craft\base\Plugin
 				Craft::$app->language = 'en';
 
 				$validators = $this->validators->getRegisterdValidators();
-				foreach($validators as $validator) {
+				foreach ($validators as $validator) {
 					$message = $validator->getErrorMessage() ?? '';
 
-					if(!empty($message)) {
+					if (!empty($message)) {
 						$event->strings[] = $message;
 					}
 				}
@@ -145,14 +143,14 @@ class Plugin extends \craft\base\Plugin
 		);
 
 		/* Event::on(
-			FormsController::class, 
-			FormsController::EVENT_AFTER_ACTION, 
+			FormsController::class,
+			FormsController::EVENT_AFTER_ACTION,
 			[$this->validators, 'handleFormsAfterAction']
 		);
 
 		Event::on(
-			StencilsController::class, 
-			StencilsController::EVENT_AFTER_ACTION, 
+			StencilsController::class,
+			StencilsController::EVENT_AFTER_ACTION,
 			[$this->validators, 'handleFormsAfterAction']
 		);
  */
@@ -178,5 +176,4 @@ class Plugin extends \craft\base\Plugin
 			'overrides' => array_keys($overrides),
 		]);
 	}
-
 }
