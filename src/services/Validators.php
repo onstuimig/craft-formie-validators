@@ -154,6 +154,18 @@ class Validators extends Component
 						continue;
 					}
 
+					// Register Separate validator JS files if specified
+					$extraJsFiles = $validator->getExtraJsFiles();
+					if (!empty($extraJsFiles)) {
+						foreach ($extraJsFiles as $extraJsFile) {
+							$extraJsPath = pathinfo($extraJsFile);
+							if ($extraJsPath && !empty($extraJsPath['dirname']) && !empty($extraJsPath['basename'])) {
+								$jsFileUrl = Craft::$app->getAssetManager()->getPublishedUrl($extraJsPath['dirname'], true, $extraJsPath['basename']);
+								Craft::$app->getView()->registerJsFile($jsFileUrl, ['position' => View::POS_END]);
+							}
+						}
+					}
+
 					$validatorJson = json_encode($validator);
 					Craft::$app->getView()->registerJs("window.FormieValidators.push({$validatorJson});", View::POS_END, 'formie-validators-' . $validator->getHandle());
 

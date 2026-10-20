@@ -86,6 +86,18 @@ abstract class Validator implements \JsonSerializable
 		return '';
 	}
 
+	/**
+	 * Returns an array of JS file paths to load to be used for the validateJs method
+	 * The paths are run through `Craft::getAlias()`
+	 * JS files are added to the end of the body section
+	 *
+	 * @return string[]
+	 */
+	public function getExtraJsFiles(): array
+	{
+		return [];
+	}
+
 	
 	/**
 	 * Returns the error message for the validator
