@@ -5,6 +5,8 @@ namespace onstuimig\FormieValidators;
 use Craft;
 use craft\events\DefineBehaviorsEvent;
 use craft\events\DefineValueEvent;
+use craft\events\RegisterUrlRulesEvent;
+use craft\web\UrlManager;
 use onstuimig\FormieValidators\behaviours\FieldSettings;
 use onstuimig\FormieValidators\models\Settings;
 use onstuimig\FormieValidators\services\Validators;
@@ -51,6 +53,14 @@ class Plugin extends \craft\base\Plugin
 
 	private function attachEventHandlers(): void
 	{
+		Event::on(
+			UrlManager::class,
+			UrlManager::EVENT_REGISTER_SITE_URL_RULES,
+			function(RegisterUrlRulesEvent $event) {
+				$event->rules['_formie-validators/<formHandle:\w+>.js'] = 'formie-validators/frontend/script';
+			}
+		);
+
 		Event::on(
 			Field::class,
 			Field::EVENT_DEFINE_BEHAVIORS,
