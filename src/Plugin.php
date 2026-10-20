@@ -61,7 +61,7 @@ class Plugin extends \craft\base\Plugin
 				$event->rules['_formie-validators/<formHandle:\w+>.js'] = 'formie-validators/frontend/script';
 			}
 		);
-	
+
 		Event::on(
 			Field::class,
 			Field::EVENT_DEFINE_BEHAVIORS,
