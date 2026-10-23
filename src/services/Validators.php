@@ -147,7 +147,7 @@ class Validators extends Component
 				$customErrorMessages = [];
 				foreach ($field->formieValidators as $validatorSelection) {
 					$validatorHandle = $validatorSelection['value'];
-					$validators[$validatorHandle] = $field->formieValidatorSettings[$validatorHandle] ?? true;
+					$validators['fv-' . $validatorHandle] = $field->formieValidatorSettings[$validatorHandle] ?? true;
 
 					$validator = $this->getValidatorByHandle($validatorHandle);
 
@@ -175,7 +175,7 @@ class Validators extends Component
 
 				$validatorStrings = [];
 				foreach ($validators as $validator => $value) {
-					$validatorStrings[] = 'fv-' . $validator . ($value === true ? '' : ':' . $value);
+					$validatorStrings[] = $validator . ($value === true ? '' : ':' . $value);
 				}
 
 				$fieldAttributes = [
