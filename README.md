@@ -4,7 +4,7 @@ Easy to use field validators for Formie.
 
 ## Requirements
 
-This plugin requires Craft CMS 5.0.0 or later, Formie 3.0.0 or later and PHP 8.2.0 or later.
+This plugin requires Craft CMS 5, Formie 3 or 4 and PHP 8.2.0 or later.
 
 ## Installation
 
