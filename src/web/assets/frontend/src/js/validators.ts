@@ -54,7 +54,7 @@ interface ValidatorCallbackOptions {
 				formieValidator.rule = new Function('{value, ruleValue, input, field}', formieValidator.ruleString) as (ruleData: RuleData) => boolean;
 			}
 
-			validator.addValidator(formieValidator.handle, (validatorCallBackOptions: ValidatorCallbackOptions) => {
+			validator.addValidator('fv-'+formieValidator.handle, (validatorCallBackOptions: ValidatorCallbackOptions) => {
 				return validatorRule(formieValidator, validatorCallBackOptions);
 			}, (validatorCallBackOptions: ValidatorCallbackOptions) => {
 				return validatorMessage(formieValidator, validatorCallBackOptions);
@@ -65,7 +65,7 @@ interface ValidatorCallbackOptions {
 	function validatorRule(validator: FormieValidator, validatorCallBackOptions: ValidatorCallbackOptions): boolean {
 		const { input, field, getRule } = validatorCallBackOptions;
 
-		const rule = getRule(validator.handle);
+		const rule = getRule('fv-'+validator.handle);
 		if(rule === false) return true;
 		
 		if(!validator.rule) return true;
@@ -107,7 +107,7 @@ interface ValidatorCallbackOptions {
 			return null;
 		}
 
-		const rule = getRule(validator.handle);
+		const rule = getRule('fv-'+validator.handle);
 		const ruleValue = rule ? (rule.value ?? true) : false;
 
 		return t(errorMessage, {

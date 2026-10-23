@@ -10,7 +10,7 @@ return [
 	'{validator}: Error message' => '{validator}: Foutmelding',
 
 	// Settings
-	'Auto-Parse Numbers' => 'Automatisch nummers parsen',
+	'Auto-parse Numbers' => 'Automatisch nummers parsen',
 	'Whether to parse number strings in the validators, interpreting the thousand and decimal separators.' => 'Of nummerstrings in de validators moeten worden geparsed, met het interpreteren van de duizend- en decimaal scheidingsteken.',
 
 	// IBAN
