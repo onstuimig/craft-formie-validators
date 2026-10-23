@@ -40,10 +40,20 @@ interface ValidatorCallbackOptions {
 (()=> {
 	window.FormieValidators = [];
 
+	if(typeof window.Formie !== 'undefined' && typeof window.Formie.forms !== 'undefined') {
+		for (const form of window.Formie.forms) {
+			setupForm(form.$form);
+		}
+	}
+
 	document.addEventListener('onFormieInit', (e) => {
 		const event = e as CustomEvent;
 		const $form: HTMLFormElement = event.detail.$form;
 
+		setupForm($form);
+	});
+
+	function setupForm($form: HTMLFormElement) {
 		for (const validator of window.FormieValidators) {
 			if(validator.ruleString) {
 				validator.rule = new Function('{value, ruleValue, input, field}', validator.ruleString) as (ruleData: RuleData) => boolean;
@@ -55,7 +65,7 @@ interface ValidatorCallbackOptions {
 				return validatorMessage(validator, validatorCallBackOptions);
 			});
 		}
-	});
+	}
 
 	function validatorRule(validator: FormieValidator, validatorCallBackOptions: ValidatorCallbackOptions): boolean {
 		const { input, field, getRule } = validatorCallBackOptions;
