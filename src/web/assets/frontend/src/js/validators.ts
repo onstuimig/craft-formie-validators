@@ -49,7 +49,7 @@ interface ValidatorCallbackOptions {
 				validator.rule = new Function('{value, ruleValue, input, field}', validator.ruleString) as (ruleData: RuleData) => boolean;
 			}
 
-			$form.formTheme.addValidator(validator.handle, (validatorCallBackOptions: ValidatorCallbackOptions) => {
+			$form.formTheme.addValidator('fv-'+validator.handle, (validatorCallBackOptions: ValidatorCallbackOptions) => {
 				return validatorRule(validator, validatorCallBackOptions);
 			}, (validatorCallBackOptions: ValidatorCallbackOptions) => {
 				return validatorMessage(validator, validatorCallBackOptions);
@@ -60,7 +60,7 @@ interface ValidatorCallbackOptions {
 	function validatorRule(validator: FormieValidator, validatorCallBackOptions: ValidatorCallbackOptions): boolean {
 		const { input, field, getRule } = validatorCallBackOptions;
 
-		const ruleValue = getRule(validator.handle);
+		const ruleValue = getRule('fv-'+validator.handle);
 		if(ruleValue === false) return true;
 
 		if(!validator.rule) return true;
@@ -100,7 +100,7 @@ interface ValidatorCallbackOptions {
 			return null;
 		}
 
-		const ruleValue = getRule(validator.handle);
+		const ruleValue = getRule('fv-'+validator.handle);
 
 		return t(errorMessage, {
 			attribute: label,

@@ -175,7 +175,7 @@ class Validators extends Component
 
 				$validatorStrings = [];
 				foreach ($validators as $validator => $value) {
-					$validatorStrings[] = $validator . ($value === true ? '' : ':' . $value);
+					$validatorStrings[] = 'fv-' . $validator . ($value === true ? '' : ':' . $value);
 				}
 
 				$fieldAttributes = [
