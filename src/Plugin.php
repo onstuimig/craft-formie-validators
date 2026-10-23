@@ -68,10 +68,6 @@ class Plugin extends \craft\base\Plugin
 				/** @var Field|null $field */
 				$field = $event->sender;
 
-				if (!in_array(get_class($field), $this->validators->getAllowedTypes())) {
-					return;
-				}
-
 				$event->behaviors['validators-field-settings'] = FieldSettings::class;
 			}
 		);
