@@ -38,20 +38,22 @@ interface ValidatorCallbackOptions {
 }
 
 (()=> {
-	window.FormieValidators = [];
+	window.FormieValidators = window.FormieValidators ?? [];
 
-	if(typeof window.Formie !== 'undefined' && typeof window.Formie.forms !== 'undefined') {
-		for (const form of window.Formie.forms) {
-			setupForm(form.$form);
+	window.FormieValidatorsInit = () => {
+		if(typeof window.Formie !== 'undefined' && typeof window.Formie.forms !== 'undefined') {
+			for (const form of window.Formie.forms) {
+				setupForm(form.$form);
+			}
 		}
+
+		document.addEventListener('onFormieInit', (e) => {
+			const event = e as CustomEvent;
+			const $form: HTMLFormElement = event.detail.$form;
+
+			setupForm($form);
+		});
 	}
-
-	document.addEventListener('onFormieInit', (e) => {
-		const event = e as CustomEvent;
-		const $form: HTMLFormElement = event.detail.$form;
-
-		setupForm($form);
-	});
 
 	function setupForm($form: HTMLFormElement) {
 		for (const validator of window.FormieValidators) {

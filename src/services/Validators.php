@@ -172,10 +172,12 @@ class Validators extends Component
 					}
 
 					$validatorJson = json_encode($validator);
-					Craft::$app->getView()->registerJs("window.FormieValidators.push({$validatorJson});", View::POS_END, 'formie-validators-' . $validator->getHandle());
+					Craft::$app->getView()->registerJs("window.FormieValidators.push({$validatorJson});", View::POS_END, 'formie-validators-validator-' . $validator->getHandle());
 
 					$customErrorMessages[$validatorHandle] = $field->formieValidatorErrorMessages[$validatorHandle] ?? '';
 				}
+
+				Craft::$app->getView()->registerJs("window.FormieValidatorsInit();", View::POS_END, 'formie-validators-init');
 
 				$validatorStrings = [];
 				foreach ($validators as $validator => $value) {
