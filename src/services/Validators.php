@@ -130,9 +130,11 @@ class Validators extends Component
 		$scriptAttributes = $renderOptions['scriptAttributes'] ?? [];
 
 		Craft::$app->getView()->registerJsVar('FormieValidatorsSettings', Plugin::getInstance()->getSettings(), View::POS_BEGIN);
+
+		Craft::$app->getView()->registerJs("window.FormieValidators = window.FormieValidators ?? [];", View::POS_BEGIN);
 		
 		$jsFileUrl = Craft::$app->getAssetManager()->getPublishedUrl('@onstuimig/FormieValidators/web/assets/frontend/dist/', true, 'validators.js');
-		Craft::$app->getView()->registerJsFile($jsFileUrl, array_merge($scriptAttributes, ['position' => View::POS_BEGIN]));
+		Craft::$app->getView()->registerJsFile($jsFileUrl, array_merge($scriptAttributes, ['position' => View::POS_END, 'async' => true]));
 
 		if ($event->key === 'field') {
 			if ($event->tag) {
@@ -166,7 +168,7 @@ class Validators extends Component
 							$extraJsPath = pathinfo($extraJsFile);
 							if ($extraJsPath && !empty($extraJsPath['dirname']) && !empty($extraJsPath['basename'])) {
 								$jsFileUrl = Craft::$app->getAssetManager()->getPublishedUrl($extraJsPath['dirname'], true, $extraJsPath['basename']);
-								Craft::$app->getView()->registerJsFile($jsFileUrl, array_merge($scriptAttributes, ['position' => View::POS_END]));
+								Craft::$app->getView()->registerJsFile($jsFileUrl, array_merge($scriptAttributes, ['position' => View::POS_END, 'async' => true]));
 							}
 						}
 					}
@@ -176,8 +178,6 @@ class Validators extends Component
 
 					$customErrorMessages[$validatorHandle] = $field->formieValidatorErrorMessages[$validatorHandle] ?? '';
 				}
-
-				Craft::$app->getView()->registerJs("window.FormieValidatorsInit();", View::POS_END, 'formie-validators-init');
 
 				$validatorStrings = [];
 				foreach ($validators as $validator => $value) {
