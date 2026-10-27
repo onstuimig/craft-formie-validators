@@ -13,7 +13,7 @@ class Install extends Migration
 {
 	public function safeDown(): bool
 	{
-		if(!Craft::$app->getPlugins()->isPluginInstalled('formie')) {
+		if (!Craft::$app->getPlugins()->isPluginInstalled('formie')) {
 			return true;
 		}
 

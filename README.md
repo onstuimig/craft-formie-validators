@@ -1,6 +1,22 @@
+<img src="src/icon.svg" alt="Formie Validators icon" width="128" height="128" />
+
 # Formie Validators
 
-Easy to use field validators for Formie.
+Easily add validators for front-end and back-end validation to a [Formie](https://github.com/verbb/formie) field. With modifiable error messages per validator or a single error message override.
+
+The plugin provides several built-in validators, but can also be [extended](#extending) with your own.
+
+Built-in validators include:
+
+- Max characters
+- Min characters
+- Numeric
+- Max value
+- Min value
+- Regex
+- IBAN
+
+_By default validators that expect a numeric value automatically try to determine the used decimal and thousand separators. You can turn this off in the settings._
 
 ## Requirements
 
@@ -29,6 +45,10 @@ composer require onstuimig/craft-formie-validators
 ./craft plugin/install formie-validators
 ```
 
+## Screenshot
+
+![Screenshot](resources/img/screenshot.png)
+
 ## Extending
 
 You can add your own validators by creating a validator class and registering it in a plugin or module.
@@ -43,35 +63,35 @@ namespace modules\validators;
 use onstuimig\FormieValidators\base\Validator;
 use verbb\formie\helpers\SchemaHelper;
 
-class ExampleValidator extends Validator {  
-
+class ExampleValidator extends Validator
+{
     public static function getLabel(): string
     {
         return 'Example';
     }
-    
+
     /**
      * Optionally add a rule value field to the field settings, 
-     * the value of which is passed to the validate mehtods
+     * the value of which is passed to the validate methods
      */
     public function getRuleValueField(): array
     {
         return SchemaHelper::textField([
             'label' => 'Expected value',
-            'help' => 'Minimum value allowed for this field.',
+            'help' => 'The value that the user is expected to input.',
             'required' => true
         ]);
     }
-  
+
     /**
      * Returns whether the value is valid when submitted to the backend
      */
     public function validate(string $value, ?string $ruleValue): bool
-    {  
+    {
         if ($value != $ruleValue) {
-            return true;
-        } else {
             return false;
+        } else {
+            return true;
         }
     }
 
@@ -95,7 +115,7 @@ class ExampleValidator extends Validator {
             }
         JS;
     }
-    
+
     /**
      * Returns the error message for the validator
      * The message is run through `Craft::t()` with the `formie` category to allow overrides on the project level
@@ -109,19 +129,18 @@ class ExampleValidator extends Validator {
 
 Then register the validator class like this
 
-```php  
-<?php  
-namespace modules;  
+```php
+<?php
+namespace modules;
 
 use onstuimig\FormieValidators\events\RegisterValidatorsEvent;
 use onstuimig\FormieValidators\services\Validators;
-use yii\base\Event;  
-  
-use modules\validators\ExampleValidator
+use yii\base\Event;
+
+use modules\validators\ExampleValidator;
 
 class Module extends \yii\base\Module
 {
-  
     public function init()
     {
         Event::on(
@@ -130,7 +149,15 @@ class Module extends \yii\base\Module
             function (RegisterValidatorsEvent $event) {
                 $event->validators[] = ExampleValidator::class;
             }
-        );  
+        );
     }
 }
 ```
+
+## Disclaimer
+
+This plugin is an independent extension developed by [Onstuimig](https://onstuimig.nl/) and is not affiliated with, endorsed by, or associated with [Verbb](https://verbb.io/), the creators of [Formie](https://github.com/verbb/formie).
+
+---
+
+[![Onstuimig](https://onstuimig.nl/dist/github/onstuimig-logo.svg)](https://onstuimig.nl/)
