@@ -2,6 +2,7 @@
 .gitattributes export-ignore
 .github/ export-ignore
 .gitignore export-ignore
+.vscode/ export-ignore
 CHANGELOG.md export-ignore
 README.md export-ignore
 SECURITY.md export-ignore
@@ -10,8 +11,17 @@ ecs.php export-ignore
 package-lock.json export-ignore
 package.json export-ignore
 phpstan.neon export-ignore
+resources/ export-ignore
 stubs/ export-ignore
 tests/ export-ignore
 
+src/web/assets/cp/src/ export-ignore
+src/web/assets/cp/vite.config.ts export-ignore
+src/web/assets/cp/tsconfig.json export-ignore
+
+src/web/assets/frontend/src/ export-ignore
+src/web/assets/frontend/vite.config.ts export-ignore
+src/web/assets/frontend/tsconfig.json export-ignore
+
 # Auto-detect text files and perform LF normalization
-* text=auto
+* text=auto eol=lf

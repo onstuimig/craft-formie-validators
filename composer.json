@@ -3,7 +3,7 @@
   "description": "Easy to use field validators for Formie",
   "version": "2.0.0",
   "type": "craft-plugin",
-  "keywords": ["formie", "validation", "validator"],
+  "keywords": ["craft", "cms", "craftcms", "craft-plugin", "formie", "validation", "validator"],
   "license": "proprietary",
   "support": {
     "issues": "https://github.com/onstuimig/craft-formie-validators/issues?state=open",
@@ -34,7 +34,8 @@
   "extra": {
     "name": "Formie Validators",
     "handle": "formie-validators",
-	  "documentationUrl": "https://github.com/onstuimig/craft-formie-validators"
+    "documentationUrl": "https://github.com/onstuimig/craft-formie-validators",
+    "changelogUrl": "https://raw.githubusercontent.com/onstuimig/craft-formie-validators/HEAD/CHANGELOG.md"
   },
   "scripts": {
     "check-cs": "ecs check --ansi",
