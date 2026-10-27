@@ -10,11 +10,11 @@ use onstuimig\FormieValidators\base\YiiValidator;
 use onstuimig\FormieValidators\events\RegisterValidatorsEvent;
 use onstuimig\FormieValidators\Plugin;
 use onstuimig\FormieValidators\validators as builtIn;
-use verbb\formie\Formie as FormiePlugin;
 use verbb\formie\base\ContainerParentField;
 use verbb\formie\base\Field;
 use verbb\formie\events\ModifyFieldSchemaEvent;
 use verbb\formie\events\ModifyFieldSlotTagEvent;
+use verbb\formie\Formie as FormiePlugin;
 use verbb\formie\helpers\Html;
 use verbb\formie\helpers\SchemaHelper;
 
