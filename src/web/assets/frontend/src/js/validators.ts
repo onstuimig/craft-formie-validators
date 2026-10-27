@@ -43,36 +43,65 @@ interface ValidatorCallbackOptions {
 }
 
 (()=> {
-	window.FormieValidators = window.FormieValidators ?? [];
+	let validators = window.FormieValidators ?? [];
 
-	window.FormieValidatorsInit = () => {
-		const formieForms: NodeListOf<HTMLFormElement> = document.querySelectorAll('form[data-formie]');
-		for (const form of formieForms) {
-			if(typeof form.formieValidation !== 'undefined') {
-				setupValidator(form.formieValidation)
-			}
-		}
-		
-		document.addEventListener('formie:validator:ready', (e) => {
-			const event = e as CustomEvent;
-			const { validator } = event.detail;
+	// Catch validators that are added after init
+	window.FormieValidators = new Proxy(validators, {
+		get: (target, property) => {
+			const value = (target as any)[property];
 			
-			setupValidator(validator);			
-		});
+			if(typeof value === 'function') {
+				return function(...args: any[]) {
+					const result = value.apply(target, args);
+					if(property === 'push') {
+						const validator = args[0] as FormieValidator;
+						document.dispatchEvent(new CustomEvent('FormieValidatorsAddValidator', { detail: { validator: validator } }));
+					}
+					return result;
+				}
+			}
+
+			return value;
+		}
+	});
+
+	const formieForms: NodeListOf<HTMLFormElement> = document.querySelectorAll('form[data-formie]');
+	for (const form of formieForms) {
+		if(typeof form.formieValidation !== 'undefined') {
+			setupValidator(form.formieValidation)
+		}
 	}
+	
+	document.addEventListener('formie:validator:ready', (e) => {
+		const event = e as CustomEvent;
+		const { validator } = event.detail;
+		
+		setupValidator(validator);			
+	});
 
 	function setupValidator(validator: any) {
 		for (const formieValidator of window.FormieValidators) {
-			if(formieValidator.ruleString) {
-				formieValidator.rule = new Function('{value, ruleValue, input, field}', formieValidator.ruleString) as (ruleData: RuleData) => boolean;
-			}
-
-			validator.addValidator('fv-'+formieValidator.handle, (validatorCallBackOptions: ValidatorCallbackOptions) => {
-				return validatorRule(formieValidator, validatorCallBackOptions);
-			}, (validatorCallBackOptions: ValidatorCallbackOptions) => {
-				return validatorMessage(formieValidator, validatorCallBackOptions);
-			});
+			initValidator(formieValidator, validator);
 		}
+
+		document.addEventListener('FormieValidatorsAddValidator', (e) => {
+			const event = e as CustomEvent;
+
+			const formieValidator: FormieValidator = event.detail.validator;
+			initValidator(formieValidator, validator);
+		});
+	}
+
+	function initValidator(formieValidator: FormieValidator, validator: any) {
+		if(formieValidator.ruleString) {
+			formieValidator.rule = new Function('{value, ruleValue, input, field}', formieValidator.ruleString) as (ruleData: RuleData) => boolean;
+		}
+
+		validator.addValidator('fv-'+formieValidator.handle, (validatorCallBackOptions: ValidatorCallbackOptions) => {
+			return validatorRule(formieValidator, validatorCallBackOptions);
+		}, (validatorCallBackOptions: ValidatorCallbackOptions) => {
+			return validatorMessage(formieValidator, validatorCallBackOptions);
+		});
 	}
 
 	function validatorRule(validator: FormieValidator, validatorCallBackOptions: ValidatorCallbackOptions): boolean {
