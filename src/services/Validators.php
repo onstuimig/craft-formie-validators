@@ -373,6 +373,7 @@ class Validators extends Component
 				'name' => 'formieValidators',
 				'options' => $formieValidatorsOptions,
 				'multiple' => true,
+				'width' => 'full',
 			]),
 			// [
 			// 	'$field' => 'hidden',
