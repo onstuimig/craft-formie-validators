@@ -3,6 +3,7 @@
 .github/ export-ignore
 .gitignore export-ignore
 .vscode/ export-ignore
+.npmrc export-ignore
 CHANGELOG.md export-ignore
 README.md export-ignore
 SECURITY.md export-ignore
