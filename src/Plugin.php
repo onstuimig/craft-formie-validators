@@ -11,8 +11,6 @@ use onstuimig\FormieValidators\behaviours\FieldSettings;
 use onstuimig\FormieValidators\models\Settings;
 use onstuimig\FormieValidators\services\Validators;
 use verbb\formie\base\Field;
-use verbb\formie\controllers\FormsController;
-use verbb\formie\controllers\StencilsController;
 use verbb\formie\elements\Submission;
 use verbb\formie\events\ModifyBrowserJsTranslationsEvent;
 use verbb\formie\events\SubmissionRulesEvent;
@@ -147,19 +145,6 @@ class Plugin extends \craft\base\Plugin
 			Field::EVENT_MODIFY_FIELD_SCHEMA,
 			[$this->validators, 'handleFieldModifyFieldSchema']
 		);
-
-		/* Event::on(
-			FormsController::class,
-			FormsController::EVENT_AFTER_ACTION,
-			[$this->validators, 'handleFormsAfterAction']
-		);
-
-		Event::on(
-			StencilsController::class,
-			StencilsController::EVENT_AFTER_ACTION,
-			[$this->validators, 'handleFormsAfterAction']
-		);
- */
 	}
 
 	protected function createSettingsModel(): Settings

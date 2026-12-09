@@ -190,7 +190,6 @@ class Validators extends Component
 				}
 
 				$fieldAttributes = [
-					// 'data-formie-validation' => implode('|', $validatorStrings),
 					'data-formie-validation' => json_encode($validatorObjects),
 				];
 
@@ -211,25 +210,6 @@ class Validators extends Component
 		}
 	}
 	
-	/* public function handleFormsAfterAction(ActionEvent $event)
-	{
-		if($event->action->id !== 'edit') {
-			return;
-		}
-		if(empty($event->result->variables['jsBuilderConfig']['fields'])) {
-			return;
-		}
-
-		$jsFileUrl = Craft::$app->getAssetManager()->getPublishedUrl('@onstuimig/FormieValidators/web/assets/cp/dist/', true, 'validators-field.js');
-		Craft::$app->getView()->registerJsFile($jsFileUrl);
-
-		$variables = $event->result->variables;
-
-		$variables['jsBuilderConfig']['fields'] = $this->modifyFormieFieldTypes($variables['jsBuilderConfig']['fields']);
-
-		$event->result->variables = $variables;
-	} */
-
 	public function handleFieldModifyFieldSchema(ModifyFieldSchemaEvent $event)
 	{
 		/** @var Field $field */
@@ -262,52 +242,6 @@ class Validators extends Component
 
 		$event->tabs = $tabs;
 	}
-
-
-	/* private function modifyFormieFieldTypes(array $fieldsConfig): array
-	{
-		foreach($fieldsConfig as &$fieldConfigGroup) {
-			if(empty($fieldConfigGroup['fields'])) continue;
-
-			foreach($fieldConfigGroup['fields'] as &$fieldConfig) {
-				if(empty($fieldConfig['type']) || empty($fieldConfig['schema']['fields'][0]['children'])) continue;
-
-				$type = $fieldConfig['type'];
-
-				if(!in_array($type, $this->getAllowedTypes())) continue;
-
-				$fieldSchema = $this->defineValidatorsSchema($type);
-				$tabLabel = Craft::t('formie-validators', 'Validators');
-
-				// Add `name` and `id` attributes automatically for every FormKit input
-				SchemaHelper::setFieldAttributes($fieldSchema);
-
-				$fields = [
-					'$cmp' => 'TabPanel',
-					'attrs' => [
-						'data-tab-panel' => $tabLabel,
-					],
-					'children' => $fieldSchema,
-				];
-
-				$tab = [
-					'label' => $tabLabel,
-					'fields' => SchemaHelper::extractFieldsFromSchema($fieldSchema),
-				];
-
-				$tabIndex = 2;
-
-				if(count($fieldConfig['schema']['tabs']) < $tabIndex) {
-					$tabIndex = 1;
-				}
-
-				array_splice($fieldConfig['schema']['tabs'], $tabIndex, 0, [$tab]);
-				array_splice($fieldConfig['schema']['fields'][0]['children'], $tabIndex, 0, [$fields]);
-			}
-		}
-
-		return $fieldsConfig;
-	} */
 
 	private function defineValidatorsSchema(string $type): array
 	{
@@ -375,12 +309,6 @@ class Validators extends Component
 				'multiple' => true,
 				'width' => 'full',
 			]),
-			// [
-			// 	'$field' => 'hidden',
-			// 	'value'    => '',
-			// 	'id'       => 'hasValidator',
-			// 	'ignore'   => true,
-			// ],
 			SchemaHelper::groupField([
 				'name' => 'formieValidatorSettings',
 				'children' => $formieValidatorSettingsFields,
