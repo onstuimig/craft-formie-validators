@@ -126,7 +126,10 @@ class Validators extends Component
 			return;
 		}
 
-		$renderOptions = $field->getRenderOptions();
+		$renderOptions = [];
+		if (method_exists($field, 'getRenderOptions')) {
+			$renderOptions = $field->getRenderOptions();
+		}
 		$scriptAttributes = $renderOptions['scriptAttributes'] ?? [];
 
 		Craft::$app->getView()->registerJsVar('FormieValidatorsSettings', Plugin::getInstance()->getSettings(), View::POS_BEGIN);

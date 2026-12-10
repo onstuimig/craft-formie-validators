@@ -105,30 +105,33 @@ class Plugin extends \craft\base\Plugin
 			}
 		);
 
-		Event::on(
-			Rendering::class,
-			Rendering::EVENT_MODIFY_FRONT_END_JS_TRANSLATIONS,
-			function(ModifyFrontEndJsTranslationsEvent $event) {
-				if (!in_array('{attribute} is invalid.', $event->strings)) {
-					$event->strings[] = '{attribute} is invalid.';
-				}
-
-				// Make sure we're only adding English messages
-				$currentLanguage = Craft::$app->language;
-				Craft::$app->language = 'en';
-
-				$validators = $this->validators->getRegisterdValidators();
-				foreach ($validators as $validator) {
-					$message = $validator->getErrorMessage() ?? '';
-
-					if (!empty($message)) {
-						$event->strings[] = $message;
+		
+		if(defined(Rendering::class . '::EVENT_MODIFY_FRONT_END_JS_TRANSLATIONS')){
+			Event::on(
+				Rendering::class,
+				Rendering::EVENT_MODIFY_FRONT_END_JS_TRANSLATIONS,
+				function(ModifyFrontEndJsTranslationsEvent $event) {
+					if (!in_array('{attribute} is invalid.', $event->strings)) {
+						$event->strings[] = '{attribute} is invalid.';
 					}
-				}
 
-				Craft::$app->language = $currentLanguage;
-			}
-		);
+					// Make sure we're only adding English messages
+					$currentLanguage = Craft::$app->language;
+					Craft::$app->language = 'en';
+
+					$validators = $this->validators->getRegisterdValidators();
+					foreach ($validators as $validator) {
+						$message = $validator->getErrorMessage() ?? '';
+
+						if (!empty($message)) {
+							$event->strings[] = $message;
+						}
+					}
+
+					Craft::$app->language = $currentLanguage;
+				}
+			);
+		}
 		
 		Event::on(
 			Field::class,
