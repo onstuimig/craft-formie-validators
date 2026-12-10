@@ -4,6 +4,7 @@ namespace onstuimig\FormieValidators\validators;
 
 use Craft;
 use onstuimig\FormieValidators\base\Validator;
+use verbb\formie\fields;
 use verbb\formie\helpers\SchemaHelper;
 
 class Regex extends Validator
@@ -11,6 +12,13 @@ class Regex extends Validator
 	public static function getLabel(): string
 	{
 		return Craft::t('formie-validators', 'Regex');
+	}
+
+	public function getFieldTypes(): array
+	{
+		return array_merge(parent::getFieldTypes(), [
+			fields\MultiLineText::class,
+		]);
 	}
 
 	public function getRuleValueField(): array
