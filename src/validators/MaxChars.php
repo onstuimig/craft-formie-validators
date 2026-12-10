@@ -4,6 +4,7 @@ namespace onstuimig\FormieValidators\validators;
 
 use Craft;
 use onstuimig\FormieValidators\base\Validator;
+use verbb\formie\fields;
 use verbb\formie\helpers\SchemaHelper;
 
 class MaxChars extends Validator
@@ -12,7 +13,14 @@ class MaxChars extends Validator
 	{
 		return Craft::t('formie-validators', 'Max characters');
 	}
-	
+
+	public function getFieldTypes(): array
+	{
+		return array_merge(parent::getFieldTypes(), [
+			fields\MultiLineText::class,
+		]);
+	}
+
 	public function getRuleValueField(): array
 	{
 		return SchemaHelper::numberField([
