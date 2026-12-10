@@ -3,12 +3,10 @@
 	"private": true,
 	"type": "module",
 	"scripts": {
-		"dev": "npm run frontend & npm run cp",
-		"build": "npm run frontend-build && npm run cp-build",
+		"dev": "npm run frontend",
+		"build": "npm run frontend-build",
 		"frontend": "cd ./src/web/assets/frontend && npx vite build --watch",
-		"frontend-build": "cd ./src/web/assets/frontend && npx vite build",
-		"cp": "cd ./src/web/assets/cp && npx vite build --watch",
-		"cp-build": "cd ./src/web/assets/cp && npx vite build"
+		"frontend-build": "cd ./src/web/assets/frontend && npx vite build"
 	},
 	"devDependencies": {
 		"@types/node": "^25.9.9",
