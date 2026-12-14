@@ -1,7 +1,7 @@
 # Release Notes for Formie Validators
 
-## 2.0.0 - 2026-12-10
+## 2.0.0 - 2026-12-15
 - Formie 4 support
 
-## 1.0.0 - 2026-12-10
+## 1.0.0 - 2026-12-15
 - Initial release
